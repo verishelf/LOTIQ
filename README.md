@@ -1,0 +1,38 @@
+# LOTIQ
+
+LOTIQ is a premium dealership operations intelligence MVP. It sits above a dealership's existing DMS, CRM, and inventory systems to surface operational bottlenecks, aging inventory, recon delays, follow-up gaps, and profit leakage.
+
+## Included in this MVP
+
+- High-converting landing page with product positioning, features, pricing, and CTA
+- Demo login flow with fictional data disclaimer
+- Responsive dealership dashboard shell with collapsible-style responsive navigation
+- Overview KPIs, inventory aging trend, AI operations briefing, alerts, and recent activity
+- AI Operations Manager chat UI with evidence/confidence indicators
+- Inventory intelligence table with aging and profit-risk signals
+- Recon Kanban workflow across acquisition, parts, repair, and photography
+- Service Opportunities, Deal Pipeline, Action Center, Analytics, and Settings module shells
+- Demo data clearly labeled as fictional Northstar Motors data
+- `public/manus-routes.json` route manifest
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Next integration steps
+
+The current build intentionally uses mock data for a polished, interactive demo. To connect production services:
+
+1. Add Supabase project credentials as server-side environment variables.
+2. Create the multi-tenant schema described in the product brief and enforce `dealership_id` Row Level Security.
+3. Replace the demo login action with Supabase Auth.
+4. Add server-side API routes for structured AI requests; keep provider keys off the client.
+5. Implement CSV parsing, VIN validation, deduplication, and import confirmation.
+6. Add integration adapters for DMS, CRM, inventory, and service sources.
+
+Pricing shown in the landing page is illustrative and subject to validation.
