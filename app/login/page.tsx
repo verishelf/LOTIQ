@@ -1,3 +1,36 @@
 'use client';
-import Link from 'next/link'; import { ArrowRight, LockKeyhole } from 'lucide-react';
-export default function Login(){return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20,background:'#f6f8fa'}}><div style={{width:'100%',maxWidth:420}}><Link className="brand" href="/" style={{justifyContent:'center',marginBottom:35}}><span className="brand-mark">LQ</span> LOTIQ</Link><div className="card" style={{padding:32}}><div className="eyebrow">Secure workspace access</div><h1 style={{fontSize:29,letterSpacing:'-.05em',margin:'10px 0 8px'}}>Welcome back</h1><p style={{fontSize:13,color:'#718092',marginBottom:25}}>Sign in to your dealership operations workspace.</p><label style={{display:'block',fontSize:12,fontWeight:700,marginBottom:7}}>Work email</label><input className="input" style={{width:'100%',marginBottom:15}} placeholder="you@dealership.com" type="email"/><label style={{display:'block',fontSize:12,fontWeight:700,marginBottom:7}}>Password</label><input className="input" style={{width:'100%',marginBottom:10}} placeholder="••••••••" type="password"/><div style={{textAlign:'right',fontSize:11,color:'#1d5eff',marginBottom:20}}>Forgot password?</div><Link className="primary-btn" style={{display:'block',textAlign:'center'}} href="/dashboard">Sign in <ArrowRight size={14} style={{verticalAlign:'middle',marginLeft:5}}/></Link><div style={{textAlign:'center',margin:'20px 0',fontSize:11,color:'#9aa5af'}}>or continue with demo mode</div><Link className="secondary-btn" style={{display:'block',textAlign:'center'}} href="/dashboard"><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5}}/> Explore fictional demo</Link></div><p style={{textAlign:'center',fontSize:11,color:'#9aa5af',marginTop:18}}>By continuing, you agree to LOTIQ’s Terms and Privacy Policy.</p></div></main>}
+
+import Link from 'next/link';
+import { FormEvent, useState } from 'react';
+import { ArrowRight, Loader2, LockKeyhole } from 'lucide-react';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+
+export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  async function signIn(event: FormEvent) {
+    event.preventDefault();
+    setError(''); setMessage('');
+    if (!supabase || !isSupabaseConfigured) { setError('Supabase is not configured for this deployment.'); return; }
+    setBusy(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (signInError) setError(signInError.message);
+    else window.location.assign('/dashboard');
+  }
+
+  async function resetPassword() {
+    setError(''); setMessage('');
+    if (!supabase) return;
+    if (!email) { setError('Enter your work email first.'); return; }
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/login` });
+    if (resetError) setError(resetError.message);
+    else setMessage('If an account exists for that email, a reset link is on its way.');
+  }
+
+  return <main className="login-page"><div className="login-wrap"><Link className="brand" href="/" style={{ justifyContent: 'center', marginBottom: 35 }}><span className="brand-mark">LQ</span> LOTIQ</Link><div className="card login-card"><div className="eyebrow">Secure workspace access</div><h1>Welcome back</h1><p className="login-copy">Sign in to your dealership operations workspace.</p><form onSubmit={signIn}><label>Work email</label><input className="input" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@dealership.com" type="email" autoComplete="email" required/><label>Password</label><input className="input" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" type="password" autoComplete="current-password" required/><button type="button" className="forgot-link" onClick={resetPassword}>Forgot password?</button>{error && <div className="auth-error">{error}</div>}{message && <div className="auth-message">{message}</div>}<button className="primary-btn login-submit" type="submit" disabled={busy}>{busy ? <><Loader2 className="spin" size={14}/> Signing in…</> : <>Sign in <ArrowRight size={14}/></>}</button></form><div className="login-divider"><span>Authorized accounts only</span></div><div className="login-security"><LockKeyhole size={14}/> Your session is secured by Supabase Auth</div></div><p className="login-legal">Need access? Contact your LOTIQ administrator. By continuing, you agree to LOTIQ’s Terms and Privacy Policy.</p></div></main>;
+}
