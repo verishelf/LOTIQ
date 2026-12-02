@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function BillingSuccess(){return <main className="billing-result"><div className="card billing-result-card"><div className="eyebrow">Subscription started</div><h1>Welcome to LOTIQ.</h1><p>Your Stripe checkout completed. We’ll finish connecting your workspace and billing record from the Stripe webhook.</p><Link className="primary-btn" href="/dashboard">Open workspace</Link></div></main>}
