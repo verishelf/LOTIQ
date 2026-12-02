@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+// These are public Supabase client values. Vercel environment variables override them when configured.
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://iyqhrdawwsbyfsmmkloe.supabase.co';
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_akkq3U-p45wRfrkeSXca5w_4Oyk39GW';
 
 export const supabase = url && key ? createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
