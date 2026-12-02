@@ -1,0 +1,2 @@
+import MarketingPage from '../../../components/MarketingPage';
+export default function Page(){return <MarketingPage eyebrow="SOLUTION · INTEGRATIONS" title="Keep your stack. Add the intelligence layer." description="Connect DMS, CRM, service, inventory, and private AI systems through secure server-side adapters with clear coverage and sync visibility." type="integrations" label="Integration hub" proof="94% connected data coverage" features={['DMS and CRM connectors','Server-side credentials','Sync status and coverage','Custom adapter readiness']}/>}
