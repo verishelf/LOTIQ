@@ -35,4 +35,4 @@ The current build intentionally uses mock data for a polished, interactive demo.
 5. Implement CSV parsing, VIN validation, deduplication, and import confirmation.
 6. Add integration adapters for DMS, CRM, inventory, and service sources.
 
-Pricing shown in the landing page is illustrative and subject to validation.
+Landing-page pricing is a proposed market-informed model: $499 Essentials, $999 Growth, and $1,999 Group per rooftop/month, plus a proposed $1,500 one-time onboarding fee. Final pricing should be validated through customer discovery and integration costs.
