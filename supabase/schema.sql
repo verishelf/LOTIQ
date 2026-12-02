@@ -68,6 +68,7 @@ as $$ select dealership_id from public.profiles where id = auth.uid() $$;
 
 create policy "Users read their dealership" on public.dealerships for select using (id = public.current_dealership_id());
 create policy "Users read own profile" on public.profiles for select using (id = auth.uid());
+create policy "Users update own profile" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
 create policy "Users read dealership inventory" on public.inventory_units for select using (dealership_id = public.current_dealership_id());
 create policy "Users read dealership actions" on public.actions for select using (dealership_id = public.current_dealership_id());
 create policy "Users read dealership service opportunities" on public.service_opportunities for select using (dealership_id = public.current_dealership_id());
