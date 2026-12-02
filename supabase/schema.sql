@@ -66,6 +66,13 @@ create or replace function public.current_dealership_id() returns uuid
 language sql stable security definer set search_path = public
 as $$ select dealership_id from public.profiles where id = auth.uid() $$;
 
+drop policy if exists "Users read their dealership" on public.dealerships;
+drop policy if exists "Users read own profile" on public.profiles;
+drop policy if exists "Users update own profile" on public.profiles;
+drop policy if exists "Users read dealership inventory" on public.inventory_units;
+drop policy if exists "Users read dealership actions" on public.actions;
+drop policy if exists "Users read dealership service opportunities" on public.service_opportunities;
+
 create policy "Users read their dealership" on public.dealerships for select using (id = public.current_dealership_id());
 create policy "Users read own profile" on public.profiles for select using (id = auth.uid());
 create policy "Users update own profile" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
