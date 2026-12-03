@@ -1,3 +1,16 @@
+import type { Metadata } from 'next';
 import './globals.css';
-export const metadata={title:'LOTIQ — Dealership Operations Intelligence',description:'See what your dealership is losing. Fix it before it costs you.'};
+import { siteName, siteUrl, defaultDescription } from '../lib/seo';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: 'LOTIQ — Dealership Operations Intelligence', template: '%s | LOTIQ' },
+  description: defaultDescription,
+  applicationName: siteName,
+  alternates: { canonical: siteUrl },
+  openGraph: { type: 'website', siteName, url: siteUrl, title: 'LOTIQ — Dealership Operations Intelligence', description: defaultDescription, locale: 'en_US' },
+  twitter: { card: 'summary', title: 'LOTIQ — Dealership Operations Intelligence', description: defaultDescription },
+  robots: { index: true, follow: true },
+};
+
 export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
