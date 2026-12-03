@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 import { stripe, stripePriceIds } from '../../../../lib/stripe';
 
 const validPlans = ['essentials', 'growth', 'group'] as const;
 type Plan = (typeof validPlans)[number];
 
+function authClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
+}
+
 export async function POST(request: NextRequest) {
   if (!stripe) return NextResponse.json({ error: 'Stripe is not configured. Add STRIPE_SECRET_KEY in Vercel.' }, { status: 503 });
+  const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  if (!token) return NextResponse.json({ error: 'Create or sign in to a LOTIQ account before checkout.' }, { status: 401 });
+  const client = authClient();
+  if (!client) return NextResponse.json({ error: 'Supabase is not configured.' }, { status: 503 });
+  const { data: { user }, error: userError } = await client.auth.getUser(token);
+  if (userError || !user) return NextResponse.json({ error: 'Your session has expired. Sign in again before checkout.' }, { status: 401 });
   let body: { plan?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
   if (!body.plan || !validPlans.includes(body.plan as Plan)) return NextResponse.json({ error: 'Invalid plan.' }, { status: 400 });
@@ -18,12 +31,14 @@ export async function POST(request: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],
+      customer_email: user.email || undefined,
       billing_address_collection: 'required',
       allow_promotion_codes: true,
+      client_reference_id: user.id,
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing/cancel`,
-      metadata: { lotiq_plan: plan },
-      subscription_data: { metadata: { lotiq_plan: plan } },
+      metadata: { lotiq_plan: plan, supabase_user_id: user.id },
+      subscription_data: { metadata: { lotiq_plan: plan, supabase_user_id: user.id } },
     });
     return NextResponse.json({ url: session.url });
   } catch (error) {
