@@ -7,7 +7,8 @@ export type InventoryUnit = { id:string; stock:string; vin:string|null; vehicle:
 export type WorkspaceAction = { id:string; title:string; detail:string|null; department:string|null; priority:string; owner:string|null; due_date:string|null; status:string };
 export type ServiceOpportunity = { id:string; customer_name:string; vehicle:string|null; opportunity:string|null; amount:number; status:string; last_contact_at:string|null };
 export type ServiceDriveJob = { id:string; customer_name:string; stock_number:string|null; vehicle:string|null; tag:string|null; label:string|null; assigned_role:string|null; assigned_to:string|null; status:string; has_loaner:boolean; payment_status:string; inspection_status:string; wash_status:string; appointment_at:string|null; notes:string|null };
-type Profile = { id:string; full_name:string|null; role:string; dealership_id:string|null; dealership_name:string };
+export type Plan = 'essentials'|'growth'|'group';
+type Profile = { id:string; full_name:string|null; role:string; dealership_id:string|null; dealership_name:string; billing_plan:Plan|null };
 type WorkspaceValue = { profile:Profile|null; inventory:InventoryUnit[]; actions:WorkspaceAction[]; opportunities:ServiceOpportunity[]; serviceJobs:ServiceDriveJob[]; loading:boolean; error:string; refresh:()=>void };
 const WorkspaceContext=createContext<WorkspaceValue>({profile:null,inventory:[],actions:[],opportunities:[],serviceJobs:[],loading:true,error:'',refresh:()=>{}});
 export function WorkspaceProvider({children}:{children:React.ReactNode}){
@@ -17,11 +18,11 @@ export function WorkspaceProvider({children}:{children:React.ReactNode}){
     if(!supabase){if(active)setValue(v=>({...v,loading:false,error:'Supabase is not configured.'}));return;}
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){if(active)setValue(v=>({...v,loading:false,error:'No authenticated user.'}));return;}
-    const profileResult=await supabase.from('profiles').select('id,full_name,role,dealership_id,dealerships(name)').eq('id',user.id).maybeSingle();
+    const profileResult=await supabase.from('profiles').select('id,full_name,role,dealership_id,dealerships(name,billing_plan)').eq('id',user.id).maybeSingle();
     if(profileResult.error){if(active)setValue(v=>({...v,loading:false,error:profileResult.error.message}));return;}
     const profileRow=profileResult.data as any;
     const dealershipName=Array.isArray(profileRow?.dealerships)?profileRow?.dealerships?.[0]?.name:profileRow?.dealerships?.name;
-    const profile=profileRow?{...profileRow,dealership_name:dealershipName||'Your dealership'}:null;
+    const profile=profileRow?{...profileRow,dealership_name:dealershipName||'Your dealership',billing_plan:(Array.isArray(profileRow?.dealerships)?profileRow?.dealerships?.[0]?.billing_plan:profileRow?.dealerships?.billing_plan)||null}:null;
     if(!profile?.dealership_id){if(active)setValue({profile,inventory:[],actions:[],opportunities:[],serviceJobs:[],loading:false,error:'Your account is not linked to a dealership yet.'});return;}
     const [inventoryResult,actionsResult,opportunitiesResult,serviceJobsResult]=await Promise.all([
       supabase.from('inventory_units').select('id,stock,vin,vehicle,days,acquisition,recon,market,status,profit_risk').eq('dealership_id',profile.dealership_id).order('days',{ascending:false}),
