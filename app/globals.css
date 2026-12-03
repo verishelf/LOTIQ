@@ -147,3 +147,7 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 
 /* Spanish localization */
 .language-link{color:var(--blue);font-weight:700}.seo-guide-language-note{margin-top:24px!important;color:#718092}.seo-guide-language-note a{color:var(--blue);font-weight:700}
+
+/* Footer language selector */
+.footer-language{position:relative;color:#91a3b3}.footer-language summary{cursor:pointer;list-style:none}.footer-language summary::-webkit-details-marker{display:none}.footer-language summary:after{content:' ▾';color:#718697}.footer-language a{position:absolute;right:0;bottom:24px;white-space:nowrap;background:#142e49;border:1px solid #29445b;border-radius:6px;padding:8px 10px;color:#fff!important;box-shadow:0 8px 20px #07152255}.footer-language a:hover{background:#1d5eff}
+@media(max-width:700px){.footer-language a{left:0;right:auto;bottom:26px}}
