@@ -14,6 +14,6 @@ export const actions = [
 export const nav = [
   { label: 'Overview', href: '/dashboard', icon: 'LayoutDashboard' }, { label: 'AI Operations', href: '/dashboard/ai', icon: 'Sparkles' },
   { label: 'Inventory', href: '/dashboard/inventory', icon: 'CarFront' }, { label: 'Recon', href: '/dashboard/recon', icon: 'Wrench' },
-  { label: 'Service Opportunities', href: '/dashboard/service', icon: 'HeartHandshake' }, { label: 'Deal Pipeline', href: '/dashboard/deals', icon: 'GitBranch' },
+  { label: 'Service Drive', href: '/dashboard/service', icon: 'HeartHandshake' }, { label: 'Deal Pipeline', href: '/dashboard/deals', icon: 'GitBranch' },
   { label: 'Action Center', href: '/dashboard/actions', icon: 'CircleCheck' }, { label: 'Analytics', href: '/dashboard/analytics', icon: 'ChartNoAxesCombined' },
 ];
