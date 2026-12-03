@@ -32,10 +32,10 @@ function SignupForm() {
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data: { session } }) => {
-      const pendingPlan = window.localStorage.getItem(pendingPlanKey) as Plan | null;
+      const pendingPlan = (window.localStorage.getItem(pendingPlanKey) as Plan | null) || plan;
       if (session && pendingPlan && pendingPlan in plans) startCheckout(session.access_token, pendingPlan);
     });
-  }, []);
+  }, [plan]);
 
   async function createAccount(event: FormEvent) {
     event.preventDefault(); setError(''); setMessage('');
