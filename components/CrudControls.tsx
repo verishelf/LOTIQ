@@ -18,7 +18,7 @@ const fields: Record<CrudType, { key: string; label: string; type?: string }[]> 
     { key: 'customer_name', label: 'Customer name' }, { key: 'vehicle', label: 'Vehicle' }, { key: 'opportunity', label: 'Opportunity' }, { key: 'amount', label: 'Amount', type: 'number' }, { key: 'status', label: 'Status' },
   ],
   serviceDrive: [
-    { key: 'customer_name', label: 'Customer name' }, { key: 'vehicle', label: 'Vehicle' }, { key: 'stock_number', label: 'Stock number' }, { key: 'tag', label: 'Tag number' }, { key: 'label', label: 'Label' }, { key: 'assigned_role', label: 'Assigned role' }, { key: 'assigned_to', label: 'Assigned person' }, { key: 'status', label: 'Status' }, { key: 'payment_status', label: 'Payment' }, { key: 'inspection_status', label: 'Inspection' }, { key: 'notes', label: 'Notes' },
+    { key: 'customer_name', label: 'Customer name' }, { key: 'vehicle', label: 'Vehicle' }, { key: 'stock_number', label: 'Stock number' }, { key: 'tag', label: 'Tag number' }, { key: 'label', label: 'Label' }, { key: 'assigned_role', label: 'Assigned role' }, { key: 'assigned_to', label: 'Assigned person' }, { key: 'status', label: 'Status' }, { key: 'payment_status', label: 'Payment' }, { key: 'inspection_status', label: 'Inspection' }, { key: 'wash_status', label: 'Wash status' }, { key: 'notes', label: 'Notes' },
   ],
 };
 
