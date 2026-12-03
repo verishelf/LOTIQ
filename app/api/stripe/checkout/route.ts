@@ -11,6 +11,15 @@ function authClient() {
   return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
 }
 
+async function recordPendingPlan(userId: string, plan: Plan) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return;
+  const admin = createClient(url, key, { auth: { persistSession: false } });
+  const profile = await admin.from('profiles').select('dealership_id').eq('id', userId).maybeSingle();
+  if (profile.data?.dealership_id) await admin.from('dealerships').update({ billing_status: 'pending', billing_plan: plan }).eq('id', profile.data.dealership_id);
+}
+
 export async function POST(request: NextRequest) {
   if (!stripe) return NextResponse.json({ error: 'Stripe is not configured. Add STRIPE_SECRET_KEY in Vercel.' }, { status: 503 });
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
@@ -28,6 +37,7 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL;
   if (!origin) return NextResponse.json({ error: 'NEXT_PUBLIC_APP_URL is not configured.' }, { status: 503 });
   try {
+    await recordPendingPlan(user.id, plan);
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],

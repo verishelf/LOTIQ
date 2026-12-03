@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
+const paidStatuses = new Set(['active', 'trialing']);
+
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -14,18 +16,40 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       return;
     }
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) router.replace('/login');
-      else if (mounted) setReady(true);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) router.replace('/login');
-      else if (mounted) setReady(true);
+    let checking = false;
+    const client = supabase;
+
+    async function checkAccess(session: { user: { id: string } } | null) {
+      if (!session) {
+        router.replace('/login');
+        return;
+      }
+      if (checking) return;
+      checking = true;
+      const { data, error } = await client
+        .from('profiles')
+        .select('dealership_id,dealerships(billing_status,billing_plan)')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      checking = false;
+      if (!mounted) return;
+      const dealership = Array.isArray((data as any)?.dealerships) ? (data as any)?.dealerships?.[0] : (data as any)?.dealerships;
+      if (error || !data?.dealership_id || !dealership || !paidStatuses.has(dealership.billing_status)) {
+        const plan = dealership?.billing_plan || 'growth';
+        router.replace(`/billing/required?plan=${encodeURIComponent(plan)}`);
+        return;
+      }
+      setReady(true);
+    }
+
+    client.auth.getSession().then(({ data }) => checkAccess(data.session as { user: { id: string } } | null));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      checkAccess(session as { user: { id: string } } | null);
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, [router]);
 
   if (!isSupabaseConfigured) return <div className="auth-status">Supabase is not configured. Add the public environment variables to continue.</div>;
-  if (!ready) return <div className="auth-status">Loading secure workspace…</div>;
+  if (!ready) return <div className="auth-status">Verifying your LOTIQ subscription…</div>;
   return <>{children}</>;
 }
