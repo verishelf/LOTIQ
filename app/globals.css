@@ -91,3 +91,35 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 .drive-select{border:1px solid #dce4ea;border-radius:4px;background:#fff;color:#536474;padding:6px 20px 6px 7px;font:inherit;font-size:10px;max-width:150px;cursor:pointer}.drive-select:focus{outline:2px solid #bcd1ff;border-color:var(--blue)}.drive-labels .drive-select{max-width:125px}.drive-assignee .drive-select{max-width:115px}.drive-status .drive-select{max-width:100px}.drive-select.wash-needs-wash{background:#d52f42;border-color:#d52f42;color:#fff}.drive-select.wash-wash-in-progress{background:#f2c94c;border-color:#f2c94c;color:#5e4900}.drive-select.wash-wash-completed{background:#d4d9de;border-color:#d4d9de;color:#45515d}
 @media(max-width:900px){.drive-select{max-width:110px}.drive-labels .drive-select{max-width:105px}.drive-assignee .drive-select{max-width:100px}.drive-status .drive-select{max-width:90px}}
 @media(max-width:600px){.drive-select{max-width:100%;padding:6px 18px 6px 7px}.drive-labels .drive-select,.drive-assignee .drive-select,.drive-status .drive-select{max-width:100%}.drive-assignee .drive-select,.drive-status .drive-select{margin-top:2px}}
+
+/* Service Drive mobile card layout */
+@media(max-width:600px){
+  .service-drive-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0;border-radius:8px 8px 0 0;overflow:hidden}
+  .service-drive-tabs button{justify-content:center;gap:5px;padding:13px 5px;border-bottom-width:3px;font-size:10px}
+  .service-drive-tabs button span{min-width:17px;height:17px;font-size:9px}
+  .service-drive-toolbar{padding:14px 0 12px;gap:8px}
+  .service-drive-search{width:100%;padding-left:11px}
+  .service-drive-search input{padding:11px 0;font-size:11px}
+  .create-drive-btn{width:100%;padding:11px;font-size:11px}
+  .service-drive-meta{padding-bottom:11px}
+  .edit-table-btn{font-size:10px}
+  .service-drive-table{background:transparent;border:0;border-radius:0;overflow:visible}
+  .drive-table-head{display:none}
+  .drive-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:15px 13px 13px 17px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 10px #13223208}
+  .drive-customer{grid-column:1 / -1;padding-bottom:3px}
+  .drive-customer strong{font-size:13px}
+  .drive-customer small{font-size:10px}
+  .drive-tag{font-size:11px;align-self:center}
+  .drive-labels{grid-column:1 / -1;margin:0;min-width:0}
+  .drive-labels .drive-select{width:100%;max-width:none}
+  .drive-wash-cell,.drive-assignee,.drive-status{min-width:0;margin:0;display:flex;align-items:center}
+  .drive-wash-cell{grid-column:1 / 2}
+  .drive-assignee{grid-column:2 / 3}
+  .drive-status{grid-column:1 / 2}
+  .drive-assignee .drive-select,.drive-status .drive-select,.drive-select{width:100%;max-width:none;font-size:10px}
+  .drive-status-dot{display:none}
+  .drive-row>.crud-controls{grid-column:2 / 3;justify-content:flex-end;align-self:center;margin:0}
+  .drive-pill{font-size:9px;padding:5px 7px}
+  .drive-create-backdrop{padding:10px}
+  .drive-create{max-height:calc(100vh - 20px);border-radius:10px}
+}
