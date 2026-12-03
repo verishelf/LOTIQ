@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const paidStatuses = new Set(['active', 'trialing']);
+const billingBypassEmails = new Set(['frankposada4@icloud.com']);
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -19,13 +20,17 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     let checking = false;
     const client = supabase;
 
-    async function checkAccess(session: { user: { id: string } } | null) {
+    async function checkAccess(session: { user: { id: string; email?: string | null } } | null) {
       if (!session) {
         router.replace('/login');
         return;
       }
       if (checking) return;
       checking = true;
+      if (billingBypassEmails.has(session.user.email?.toLowerCase() || '')) {
+        setReady(true);
+        return;
+      }
       const { data, error } = await client
         .from('profiles')
         .select('dealership_id,dealerships(billing_status,billing_plan)')
@@ -42,9 +47,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       setReady(true);
     }
 
-    client.auth.getSession().then(({ data }) => checkAccess(data.session as { user: { id: string } } | null));
+    client.auth.getSession().then(({ data }) => checkAccess(data.session as { user: { id: string; email?: string | null } } | null));
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      checkAccess(session as { user: { id: string } } | null);
+      checkAccess(session as { user: { id: string; email?: string | null } } | null);
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, [router]);
