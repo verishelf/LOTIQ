@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       allow_promotion_codes: true,
       client_reference_id: user.id,
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/billing/cancel`,
+      cancel_url: `${origin}/billing/cancel?plan=${plan}`,
       metadata: { lotiq_plan: plan, supabase_user_id: user.id },
       subscription_data: { metadata: { lotiq_plan: plan, supabase_user_id: user.id } },
     });
