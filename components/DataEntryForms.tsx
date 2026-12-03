@@ -1,0 +1,48 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+import { CheckCircle2, Loader2, Plus } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+
+type FormProps = { dealershipId: string; onCreated: () => void };
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className="entry-field"><span>{label}</span>{children}</label>;
+}
+
+function Result({ message, error }: { message: string; error: string }) {
+  if (error) return <div className="entry-error">{error}</div>;
+  if (message) return <div className="entry-success"><CheckCircle2 size={14} />{message}</div>;
+  return null;
+}
+
+export function InventoryForm({ dealershipId, onCreated }: FormProps) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ stock: '', vin: '', vehicle: '', days: '0', acquisition: '0', recon: '0', market: '0', status: 'In recon', profit_risk: '0' });
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [error, setError] = useState('');
+  const update = (key: string, value: string) => setForm(current => ({ ...current, [key]: value }));
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setMessage(''); setError('');
+    if (!supabase) { setError('Supabase is not configured.'); setBusy(false); return; }
+    const { error: insertError } = await supabase.from('inventory_units').insert({ dealership_id: dealershipId, stock: form.stock.trim(), vin: form.vin.trim() || null, vehicle: form.vehicle.trim(), days: Number(form.days) || 0, acquisition: Number(form.acquisition) || 0, recon: Number(form.recon) || 0, market: Number(form.market) || 0, status: form.status, profit_risk: Number(form.profit_risk) || 0 });
+    if (insertError) setError(insertError.message); else { setMessage('Inventory unit added.'); setForm({ stock: '', vin: '', vehicle: '', days: '0', acquisition: '0', recon: '0', market: '0', status: 'In recon', profit_risk: '0' }); onCreated(); }
+    setBusy(false);
+  }
+  return <section className="entry-panel"><div className="entry-panel-head"><div><h3>Add inventory</h3><p>Create a live inventory record for this dealership.</p></div><button className="secondary-btn entry-toggle" onClick={() => setOpen(value => !value)}><Plus size={14} />{open ? 'Close' : 'Add unit'}</button></div>{open && <form className="entry-form" onSubmit={submit}><div className="entry-grid"><Field label="Stock number"><input className="input" required value={form.stock} onChange={e => update('stock', e.target.value)} placeholder="LQ-1001" /></Field><Field label="Vehicle"><input className="input" required value={form.vehicle} onChange={e => update('vehicle', e.target.value)} placeholder="2024 Toyota Camry XSE" /></Field><Field label="VIN"><input className="input" value={form.vin} onChange={e => update('vin', e.target.value)} placeholder="Optional VIN" /></Field><Field label="Status"><select className="input" value={form.status} onChange={e => update('status', e.target.value)}><option>In recon</option><option>Acquired</option><option>Parts Pending</option><option>Repair</option><option>Photography</option><option>Front line</option><option>Sold</option></select></Field><Field label="Days in inventory"><input className="input" type="number" min="0" value={form.days} onChange={e => update('days', e.target.value)} /></Field><Field label="Acquisition cost"><input className="input" type="number" min="0" step="0.01" value={form.acquisition} onChange={e => update('acquisition', e.target.value)} /></Field><Field label="Recon cost"><input className="input" type="number" min="0" step="0.01" value={form.recon} onChange={e => update('recon', e.target.value)} /></Field><Field label="Market value"><input className="input" type="number" min="0" step="0.01" value={form.market} onChange={e => update('market', e.target.value)} /></Field><Field label="Profit risk"><input className="input" type="number" min="0" step="0.01" value={form.profit_risk} onChange={e => update('profit_risk', e.target.value)} /></Field></div><div className="entry-actions"><Result message={message} error={error} /><button className="primary-btn" disabled={busy}>{busy ? <><Loader2 className="spin" size={14} /> Saving…</> : 'Save inventory unit'}</button></div></form>}</section>;
+}
+
+export function ActionForm({ dealershipId, onCreated }: FormProps) {
+  const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [error, setError] = useState('');
+  const [form, setForm] = useState({ title: '', detail: '', department: '', priority: 'Medium', owner: '', due_date: '', status: 'Open' });
+  const update = (key: string, value: string) => setForm(current => ({ ...current, [key]: value }));
+  async function submit(event: FormEvent) { event.preventDefault(); setBusy(true); setMessage(''); setError(''); if (!supabase) { setError('Supabase is not configured.'); setBusy(false); return; } const { error: insertError } = await supabase.from('actions').insert({ dealership_id: dealershipId, ...form, detail: form.detail.trim() || null, department: form.department.trim() || null, owner: form.owner.trim() || null, due_date: form.due_date || null }); if (insertError) setError(insertError.message); else { setMessage('Action added.'); setForm({ title: '', detail: '', department: '', priority: 'Medium', owner: '', due_date: '', status: 'Open' }); onCreated(); } setBusy(false); }
+  return <section className="entry-panel"><div className="entry-panel-head"><div><h3>Add action</h3><p>Assign an operational follow-up to your dealership workspace.</p></div><button className="secondary-btn entry-toggle" onClick={() => setOpen(value => !value)}><Plus size={14} />{open ? 'Close' : 'Add action'}</button></div>{open && <form className="entry-form" onSubmit={submit}><div className="entry-grid"><Field label="Title"><input className="input" required value={form.title} onChange={e => update('title', e.target.value)} placeholder="Move aging unit to front line" /></Field><Field label="Department"><input className="input" value={form.department} onChange={e => update('department', e.target.value)} placeholder="Used cars" /></Field><Field label="Detail"><input className="input" value={form.detail} onChange={e => update('detail', e.target.value)} placeholder="Optional context" /></Field><Field label="Owner"><input className="input" value={form.owner} onChange={e => update('owner', e.target.value)} placeholder="Team member" /></Field><Field label="Priority"><select className="input" value={form.priority} onChange={e => update('priority', e.target.value)}><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></Field><Field label="Due date"><input className="input" type="date" value={form.due_date} onChange={e => update('due_date', e.target.value)} /></Field></div><div className="entry-actions"><Result message={message} error={error} /><button className="primary-btn" disabled={busy}>{busy ? 'Saving…' : 'Save action'}</button></div></form>}</section>;
+}
+
+export function ServiceOpportunityForm({ dealershipId, onCreated }: FormProps) {
+  const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [error, setError] = useState('');
+  const [form, setForm] = useState({ customer_name: '', vehicle: '', opportunity: '', amount: '0', status: 'Open' });
+  const update = (key: string, value: string) => setForm(current => ({ ...current, [key]: value }));
+  async function submit(event: FormEvent) { event.preventDefault(); setBusy(true); setMessage(''); setError(''); if (!supabase) { setError('Supabase is not configured.'); setBusy(false); return; } const { error: insertError } = await supabase.from('service_opportunities').insert({ dealership_id: dealershipId, customer_name: form.customer_name.trim(), vehicle: form.vehicle.trim() || null, opportunity: form.opportunity.trim() || null, amount: Number(form.amount) || 0, status: form.status }); if (insertError) setError(insertError.message); else { setMessage('Service opportunity added.'); setForm({ customer_name: '', vehicle: '', opportunity: '', amount: '0', status: 'Open' }); onCreated(); } setBusy(false); }
+  return <section className="entry-panel"><div className="entry-panel-head"><div><h3>Add service opportunity</h3><p>Track a real customer follow-up or declined-service opportunity.</p></div><button className="secondary-btn entry-toggle" onClick={() => setOpen(value => !value)}><Plus size={14} />{open ? 'Close' : 'Add opportunity'}</button></div>{open && <form className="entry-form" onSubmit={submit}><div className="entry-grid"><Field label="Customer name"><input className="input" required value={form.customer_name} onChange={e => update('customer_name', e.target.value)} placeholder="Customer name" /></Field><Field label="Vehicle"><input className="input" value={form.vehicle} onChange={e => update('vehicle', e.target.value)} placeholder="Vehicle" /></Field><Field label="Opportunity"><input className="input" value={form.opportunity} onChange={e => update('opportunity', e.target.value)} placeholder="Brake service follow-up" /></Field><Field label="Estimated amount"><input className="input" type="number" min="0" step="0.01" value={form.amount} onChange={e => update('amount', e.target.value)} /></Field></div><div className="entry-actions"><Result message={message} error={error} /><button className="primary-btn" disabled={busy}>{busy ? 'Saving…' : 'Save opportunity'}</button></div></form>}</section>;
+}
