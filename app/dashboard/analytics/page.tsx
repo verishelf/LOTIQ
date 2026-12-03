@@ -1,1 +1,1 @@
-import DashboardShell,{GenericPage} from '../../../components/DashboardShell'; export default function Page(){return <DashboardShell><GenericPage type="analytics"/></DashboardShell>}
+import DashboardShell,{AnalyticsPage} from '../../../components/DashboardShell'; export default function Page(){return <DashboardShell><AnalyticsPage/></DashboardShell>}
