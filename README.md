@@ -36,3 +36,8 @@ The current build intentionally uses mock data for a polished, interactive demo.
 6. Add integration adapters for DMS, CRM, inventory, and service sources.
 
 Landing-page pricing is a proposed market-informed model: $499 Essentials, $999 Growth, and $1,999 Group per rooftop/month, plus a proposed $1,500 one-time onboarding fee. Final pricing should be validated through customer discovery and integration costs.
+
+
+## Value Tracker setup
+
+The dashboard Value Tracker stores dealership-scoped impact estimates and recorded outcomes in Supabase. To enable it, run `supabase/impact-ledger.sql` in the SQL editor for the Supabase project after the base schema and data-entry policies are installed. The migration enables row-level security and limits each signed-in user to their linked dealership. Estimates remain separate from confirmed outcomes; LOTIQ does not independently verify data or calculate subscription ROI.

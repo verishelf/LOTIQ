@@ -16,4 +16,5 @@ export const nav = [
   { label: 'Inventory', href: '/dashboard/inventory', icon: 'CarFront' }, { label: 'Recon', href: '/dashboard/recon', icon: 'Wrench' },
   { label: 'Service Drive', href: '/dashboard/service', icon: 'HeartHandshake' }, { label: 'Deal Pipeline', href: '/dashboard/deals', icon: 'GitBranch' },
   { label: 'Action Center', href: '/dashboard/actions', icon: 'CircleCheck' }, { label: 'Analytics', href: '/dashboard/analytics', icon: 'ChartNoAxesCombined' },
+  { label: 'Value Tracker', href: '/dashboard/value', icon: 'ChartNoAxesCombined' },
 ];
