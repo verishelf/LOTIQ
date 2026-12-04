@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { sanitizeUtmValue } from '../lib/utm';
 
 type Result = 'idle' | 'sending' | 'sent' | 'error';
 type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
@@ -31,11 +32,11 @@ export default function DemoRequestForm() {
       focus_area: value('focus_area'),
       landing_path: window.location.pathname,
       consent_given: data.get('consent_given') === 'on',
-      utm_source: params.get('utm_source'),
-      utm_medium: params.get('utm_medium'),
-      utm_campaign: params.get('utm_campaign'),
-      utm_term: params.get('utm_term'),
-      utm_content: params.get('utm_content'),
+      utm_source: sanitizeUtmValue(params.get('utm_source')),
+      utm_medium: sanitizeUtmValue(params.get('utm_medium')),
+      utm_campaign: sanitizeUtmValue(params.get('utm_campaign')),
+      utm_term: sanitizeUtmValue(params.get('utm_term')),
+      utm_content: sanitizeUtmValue(params.get('utm_content')),
     });
 
     if (error) {
