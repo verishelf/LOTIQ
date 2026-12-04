@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { Locale } from './i18n';
 import { intlLocales } from './i18n';
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lotiq-lime.vercel.app';
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.lotiq.shop';
 export const siteName = 'LOTIQ';
 export const defaultDescription = 'Dealership operations intelligence for inventory, recon, service drive, workflow, and fixed-operations teams.';
 
