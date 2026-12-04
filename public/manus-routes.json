@@ -13,6 +13,22 @@
       "title": "Billing success"
     },
     {
+      "path": "/blog",
+      "title": "Dealership software guides and insights"
+    },
+    {
+      "path": "/blog/best-auto-recon-software",
+      "title": "Best auto recon software buyer’s guide"
+    },
+    {
+      "path": "/blog/best-dealership-inventory-software",
+      "title": "Best dealership inventory software guide"
+    },
+    {
+      "path": "/blog/best-dealership-software",
+      "title": "Best dealership software buyer’s guide"
+    },
+    {
       "path": "/dashboard/actions",
       "title": "Action Center"
     },

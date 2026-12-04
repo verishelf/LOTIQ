@@ -10,6 +10,8 @@ The prospecting pilot is an initial 15-dealership research set: five in each of 
 
 For the public slide-out menu refinement, keep the existing fixed header, portal-based drawer, brand palette, and language destinations. Give the drawer's primary demo CTA a dedicated, full-width, high-contrast touch target. Replace the always-visible language tiles with a collapsed native disclosure dropdown that retains the existing locale links and closes the drawer after selection.
 
+Add a static blog index at `/blog` and three distinct buyer-intent guides: `/blog/best-dealership-software` for broad category selection, `/blog/best-dealership-inventory-software` for inventory workflows, and `/blog/best-auto-recon-software` for reconditioning workflows. Use natural search phrasing in unique titles and headings without unsupported LOTIQ #1 or market-leader claims, or guarantees of Google rankings. Distinguish LOTIQ as an operations-intelligence layer, not a DMS replacement. Publish original checklists and evaluation criteria, link vendor-specific statements to official sources, and cross-link relevant LOTIQ resources. Make every article statically rendered with unique metadata, canonical/social tags, Article structured data, and add all four routes to the sitemap, route manifest, and footer navigation. Do not invent integrations, comparative test results, or performance claims.
+
 ## Dependencies and limits
 
 Production email automation requires a user-selected sending service/account, sender address/name and business mailing address, and a responsible lead responder. The current form checkbox authorizes a response to the requested walkthrough only; it does not authorize a newsletter or nurture sequence. Automated CRM sync and lead-owner assignment remain unset until a CRM and an owner/routing rule are selected. No leads will be sent to third parties until those integrations are authorized.
@@ -17,6 +19,9 @@ Production email automation requires a user-selected sending service/account, se
 ## Project structure
 
 - `app/resources/`: static, public SEO landing pages; add the luxury/exotic dealership route here.
+- `app/blog/`: static public index and focused dealership-software buying guides with unique route metadata.
+- `lib/blog.ts`: typed editorial content, source references, keywords, publication dates, and related routes.
+- `components/BlogArticle.tsx`: shared server-rendered article shell, citations, navigation, tracked CTA, and Article/Breadcrumb structured data.
 - `components/SeoGuidePage.tsx`: shared resource-page layout, structured data, navigation, and CTA.
 - `components/LandingNav.tsx`: public desktop navigation and portal-based mobile slide-out drawer.
 - `app/globals.css`: shared design tokens and responsive public navigation styles.

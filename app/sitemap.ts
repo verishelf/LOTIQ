@@ -4,7 +4,8 @@ import { siteUrl } from '../lib/seo';
 const routes = [
   '/', '/product', '/product/inventory', '/product/recon', '/product/ai-operations',
   '/solutions/action-center', '/solutions/analytics', '/solutions/integrations', '/solutions/service-recovery',
-  '/demo', '/resources/dealership-operations-software', '/resources/automotive-recon-software',
+  '/demo', '/blog', '/blog/best-dealership-software', '/blog/best-dealership-inventory-software', '/blog/best-auto-recon-software',
+  '/resources/dealership-operations-software', '/resources/automotive-recon-software',
   '/resources/dealership-recon-delay-checklist', '/resources/dealership-service-follow-up-workflow',
   '/resources/luxury-exotic-dealership-operations',
   '/es', '/es/precios', '/es/recursos/software-operaciones-concesionarios', '/es/recursos/software-reacondicionamiento-automotriz',
