@@ -159,3 +159,24 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 /* Dashboard language control */
 .dashboard-language{border:1px solid var(--line);border-radius:7px;background:#fff;color:#536474;padding:7px 8px;font-size:11px;font-weight:700;outline:none}.dashboard-language:focus{border-color:var(--blue)}
 @media(max-width:560px){.dashboard-language{padding:7px 5px;font-size:10px}.top-actions{gap:8px}}
+
+/* Mobile header layout refinement */
+@media(max-width:560px){
+  .topbar{display:flex;align-items:center;gap:8px;min-width:0}
+  .topbar-left{flex:1;min-width:0}
+  .crumb{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+  .crumb strong{max-width:92px;flex:none;font-size:11px}
+  .crumb-account{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+  .crumb-separator{margin:0 1px}
+  .top-actions{flex:none;gap:7px}
+  .dashboard-language{height:30px;padding:5px 4px}
+  .avatar{height:30px;width:30px;flex:none}
+  .landing-nav{padding-left:14px;padding-right:14px;gap:8px}
+  .landing-nav .brand{font-size:17px;gap:7px;flex:none}
+  .landing-nav .brand-mark{width:25px;height:25px;font-size:11px}
+  .landing-links{gap:7px;min-width:0;flex:1;justify-content:flex-end}
+  .landing-links .nav-menu-button{font-size:11px;white-space:nowrap}
+  .nav-language summary{font-size:11px;white-space:nowrap}
+  .landing-actions{gap:5px;flex:none}
+  .landing-actions .primary-btn{padding:9px 10px;font-size:10px;white-space:nowrap}
+}
