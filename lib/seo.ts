@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import type { Locale } from './i18n';
+import { intlLocales } from './i18n';
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lotiq-lime.vercel.app';
 export const siteName = 'LOTIQ';
@@ -17,14 +19,17 @@ export function pageMetadata(title: string, description: string, path: string, s
   };
 }
 
-export function localizedPageMetadata(title: string, description: string, path: string, englishPath: string, social?: { type?: 'website' | 'article'; title?: string; description?: string }): Metadata {
+export function localizedPageMetadata(title: string, description: string, path: string, englishPath: string, social?: { type?: 'website' | 'article'; title?: string; description?: string; locale?: Locale; alternates?: Partial<Record<Locale, string>> }): Metadata {
   const url = new URL(path, siteUrl).toString();
   const englishUrl = new URL(englishPath, siteUrl).toString();
+  const locale = social?.locale || 'es';
+  const languages = Object.fromEntries(Object.entries(social?.alternates || { [locale]: path, en: englishPath }).map(([code, alternatePath]) => [code, new URL(alternatePath as string, siteUrl).toString()]));
+  languages['x-default'] = englishUrl;
   return {
     title,
     description,
-    alternates: { canonical: url, languages: { es: url, en: englishUrl, 'x-default': englishUrl } },
-    openGraph: { type: social?.type || 'website', url, siteName, title: social?.title || title, description: social?.description || description, locale: 'es_US', alternateLocale: ['en_US'] },
+    alternates: { canonical: url, languages },
+    openGraph: { type: social?.type || 'website', url, siteName, title: social?.title || title, description: social?.description || description, locale: intlLocales[locale].replace('-', '_'), alternateLocale: ['en_US', 'es_US', 'fr_CA', 'pt_BR'].filter(item => item !== intlLocales[locale].replace('-', '_')) },
     twitter: { card: 'summary', title: social?.title || title, description: social?.description || description },
   };
 }
