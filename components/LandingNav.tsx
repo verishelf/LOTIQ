@@ -43,9 +43,11 @@ export default function LandingNav(){
         <Link href="/solutions/service-recovery" onClick={close}>Solutions <ArrowRight size={15}/></Link>
         <Link href="/#how" onClick={close}>How It Works <ArrowRight size={15}/></Link>
         <Link href="/#pricing" onClick={close}>Pricing <ArrowRight size={15}/></Link>
-        <div className="mobile-menu-label">Language</div>
-        <div className="mobile-language-grid">{languages.map(([label,href])=><Link href={href} key={href} onClick={close}>{label}</Link>)}</div>
-        <Link className="primary-btn" href="/demo" data-track-event="demo_cta_click" data-track-location="mobile-menu" onClick={close}>Request a demo</Link><Link className="mobile-menu-signin" href="/login" onClick={close}>Sign In</Link>
+        <details className="mobile-menu-language">
+          <summary><span>Language</span><ChevronDown size={16}/></summary>
+          <div className="mobile-language-options">{languages.map(([label,href])=><Link href={href} key={href} onClick={close}>{label}</Link>)}</div>
+        </details>
+        <Link className="primary-btn mobile-menu-cta" href="/demo" data-track-event="demo_cta_click" data-track-location="mobile-menu" onClick={close}>Request a demo</Link><Link className="mobile-menu-signin" href="/login" onClick={close}>Sign In</Link>
       </aside>
     </>,document.body)}
   </div>;
