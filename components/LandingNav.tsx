@@ -24,12 +24,12 @@ export default function LandingNav(){
           <button className={`nav-menu-button ${open==='solutions'?'active':''}`} onClick={()=>setOpen(open==='solutions'?null:'solutions')}>Solutions <ChevronDown size={14}/></button>
           {open==='solutions'&&<Dropdown title="Built around the work" description="Move from signal to action across the dealership." links={solutionLinks} close={close}/>}
         </div>
-        <a href="#how" onClick={close}>How It Works</a>
-        <a href="#pricing" onClick={close}>Pricing</a>
+        <a href="/#how" onClick={close}>How It Works</a>
+        <a href="/#pricing" onClick={close}>Pricing</a>
         <details className="nav-language"><summary>Language</summary><div>{languages.map(([label,href])=><Link href={href} key={href} onClick={close}>{label}</Link>)}</div></details>
       </div>
       <button className="mobile-menu-toggle" aria-label="Open menu" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Menu size={21}/></button>
-      <div className="landing-actions"><Link className="link-btn" href="/login">Sign In</Link><Link className="primary-btn" href="/dashboard">Get Started</Link></div>
+      <div className="landing-actions"><Link className="link-btn" href="/login">Sign In</Link><Link className="primary-btn" href="/demo" data-track-event="demo_cta_click" data-track-location="header">Request a demo</Link></div>
     </nav>
     {/* Keep fixed overlays outside the header's backdrop-filter containing block. */}
     {mobileOpen&&createPortal(<>
@@ -41,11 +41,11 @@ export default function LandingNav(){
         <Link href="/product/inventory" onClick={close}>Inventory <ArrowRight size={15}/></Link>
         <Link href="/product/recon" onClick={close}>Recon <ArrowRight size={15}/></Link>
         <Link href="/solutions/service-recovery" onClick={close}>Solutions <ArrowRight size={15}/></Link>
-        <Link href="#how" onClick={close}>How It Works <ArrowRight size={15}/></Link>
-        <Link href="#pricing" onClick={close}>Pricing <ArrowRight size={15}/></Link>
+        <Link href="/#how" onClick={close}>How It Works <ArrowRight size={15}/></Link>
+        <Link href="/#pricing" onClick={close}>Pricing <ArrowRight size={15}/></Link>
         <div className="mobile-menu-label">Language</div>
         <div className="mobile-language-grid">{languages.map(([label,href])=><Link href={href} key={href} onClick={close}>{label}</Link>)}</div>
-        <Link className="mobile-menu-signin" href="/login" onClick={close}>Sign In</Link>
+        <Link className="primary-btn" href="/demo" data-track-event="demo_cta_click" data-track-location="mobile-menu" onClick={close}>Request a demo</Link><Link className="mobile-menu-signin" href="/login" onClick={close}>Sign In</Link>
       </aside>
     </>,document.body)}
   </div>;

@@ -41,3 +41,7 @@ Landing-page pricing is a proposed market-informed model: $499 Essentials, $999 
 ## Value Tracker setup
 
 The dashboard Value Tracker stores dealership-scoped impact estimates and recorded outcomes in Supabase. To enable it, run `supabase/impact-ledger.sql` in the SQL editor for the Supabase project after the base schema and data-entry policies are installed. The migration enables row-level security and limits each signed-in user to their linked dealership. Estimates remain separate from confirmed outcomes; LOTIQ does not independently verify data or calculate subscription ROI.
+
+## Demo request setup
+
+The public `/demo` form requires `supabase/marketing-leads.sql`. Run it in the linked Supabase SQL editor before accepting leads. Visitors can insert a consented request but the public client has no permission to read, update, or delete lead records. Review requests in Supabase and assign a team member to respond; the form does not send an email notification. GTM events are pushed to `dataLayer`; configure and test corresponding GA4 tags/triggers in container `GTM-P8ZDLSCQ` before using them as campaign conversions.

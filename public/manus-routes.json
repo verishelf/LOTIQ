@@ -1,1 +1,164 @@
-{"routes":[{"path":"/","title":"LOTIQ \u2014 Dealership Operations Intelligence"},{"path":"/login","title":"Sign in"},{"path":"/dashboard","title":"Overview"},{"path":"/dashboard/ai","title":"AI Operations Manager"},{"path":"/dashboard/inventory","title":"Inventory Intelligence"},{"path":"/dashboard/recon","title":"Recon Intelligence"},{"path":"/dashboard/service","title":"Service Opportunities"},{"path":"/dashboard/deals","title":"Deal Pipeline"},{"path":"/dashboard/actions","title":"Action Center"},{"path":"/dashboard/analytics","title":"Analytics"},{"path":"/dashboard/settings","title":"Settings"},{"path":"/product","title":"Product overview"},{"path":"/product/ai-operations","title":"AI Operations"},{"path":"/product/inventory","title":"Inventory Intelligence"},{"path":"/product/recon","title":"Recon Intelligence"},{"path":"/solutions/service-recovery","title":"Service Recovery"},{"path":"/solutions/action-center","title":"Action Center"},{"path":"/solutions/analytics","title":"Analytics"},{"path":"/solutions/integrations","title":"Integrations"},{"path":"/pricing/essentials","title":"Essentials pricing"},{"path":"/pricing/growth","title":"Growth pricing"},{"path":"/pricing/group","title":"Group pricing"},{"path":"/billing/success","title":"Billing success"},{"path":"/billing/cancel","title":"Billing canceled"},{"path":"/signup","title":"Create your LOTIQ account"},{"path":"/dashboard/value","title":"Value Tracker"}]}
+{
+  "routes": [
+    {
+      "path": "/billing/cancel",
+      "title": "Billing canceled"
+    },
+    {
+      "path": "/billing/required",
+      "title": "Billing required"
+    },
+    {
+      "path": "/billing/success",
+      "title": "Billing success"
+    },
+    {
+      "path": "/dashboard/actions",
+      "title": "Action Center"
+    },
+    {
+      "path": "/dashboard/ai",
+      "title": "AI Operations Manager"
+    },
+    {
+      "path": "/dashboard/analytics",
+      "title": "Analytics"
+    },
+    {
+      "path": "/dashboard/deals",
+      "title": "Deal Pipeline"
+    },
+    {
+      "path": "/dashboard/inventory",
+      "title": "Inventory Intelligence"
+    },
+    {
+      "path": "/dashboard",
+      "title": "Overview"
+    },
+    {
+      "path": "/dashboard/recon",
+      "title": "Recon Intelligence"
+    },
+    {
+      "path": "/dashboard/service",
+      "title": "Service Opportunities"
+    },
+    {
+      "path": "/dashboard/settings",
+      "title": "Settings"
+    },
+    {
+      "path": "/dashboard/value",
+      "title": "Value Tracker"
+    },
+    {
+      "path": "/demo",
+      "title": "Request a dealership walkthrough"
+    },
+    {
+      "path": "/es",
+      "title": "LOTIQ en español"
+    },
+    {
+      "path": "/es/precios",
+      "title": "Precios de LOTIQ"
+    },
+    {
+      "path": "/es/recursos/software-operaciones-concesionarios",
+      "title": "Software de operaciones de concesionarios"
+    },
+    {
+      "path": "/es/recursos/software-reacondicionamiento-automotriz",
+      "title": "Software de reacondicionamiento automotriz"
+    },
+    {
+      "path": "/fr",
+      "title": "LOTIQ en français"
+    },
+    {
+      "path": "/fr/prix",
+      "title": "Tarifs LOTIQ"
+    },
+    {
+      "path": "/login",
+      "title": "Sign in"
+    },
+    {
+      "path": "/",
+      "title": "LOTIQ — Dealership Operations Intelligence"
+    },
+    {
+      "path": "/pricing/essentials",
+      "title": "Essentials pricing"
+    },
+    {
+      "path": "/pricing/group",
+      "title": "Group pricing"
+    },
+    {
+      "path": "/pricing/growth",
+      "title": "Growth pricing"
+    },
+    {
+      "path": "/product/ai-operations",
+      "title": "AI Operations"
+    },
+    {
+      "path": "/product/inventory",
+      "title": "Inventory Intelligence"
+    },
+    {
+      "path": "/product",
+      "title": "Product overview"
+    },
+    {
+      "path": "/product/recon",
+      "title": "Recon Intelligence"
+    },
+    {
+      "path": "/pt",
+      "title": "LOTIQ em português"
+    },
+    {
+      "path": "/pt/precos",
+      "title": "Preços LOTIQ"
+    },
+    {
+      "path": "/resources/automotive-recon-software",
+      "title": "Automotive recon software"
+    },
+    {
+      "path": "/resources/dealership-operations-software",
+      "title": "Dealership operations software"
+    },
+    {
+      "path": "/resources/dealership-recon-delay-checklist",
+      "title": "Dealership recon delay checklist"
+    },
+    {
+      "path": "/resources/dealership-service-follow-up-workflow",
+      "title": "Dealership service follow-up workflow"
+    },
+    {
+      "path": "/signup",
+      "title": "Create your LOTIQ account"
+    },
+    {
+      "path": "/solutions/action-center",
+      "title": "Action Center"
+    },
+    {
+      "path": "/solutions/analytics",
+      "title": "Analytics"
+    },
+    {
+      "path": "/solutions/integrations",
+      "title": "Integrations"
+    },
+    {
+      "path": "/solutions/service-recovery",
+      "title": "Service Recovery"
+    }
+  ]
+}
