@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { sanitizeUtmValue } from '../lib/utm';
 
@@ -8,6 +9,7 @@ type Result = 'idle' | 'sending' | 'sent' | 'error';
 type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
 
 export default function DemoRequestForm() {
+  const router = useRouter();
   const [result, setResult] = useState<Result>('idle');
   const [errorText, setErrorText] = useState('');
 
@@ -47,6 +49,7 @@ export default function DemoRequestForm() {
     (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_submitted', form_name: 'dealership_demo_request' });
     form.reset();
     setResult('sent');
+    router.push('/demo/dashboard');
   }
 
   return <form className="demo-request-form" onSubmit={submit}>
@@ -60,8 +63,8 @@ export default function DemoRequestForm() {
     </div>
     <label className="demo-consent"><input type="checkbox" name="consent_given" required /> I agree LOTIQ may use these details to respond to this walkthrough request. This is not a newsletter signup.</label>
     <p className="demo-form-privacy">Please don’t submit customer names, VINs, or other confidential dealership data.</p>
-    <button className="primary-btn demo-form-submit" type="submit" disabled={result === 'sending'}>{result === 'sending' ? 'Sending request…' : 'Request my walkthrough'}</button>
-    {result === 'sent' && <p className="demo-form-success" role="status">Thanks — your walkthrough request was received.</p>}
+    <button className="primary-btn demo-form-submit" type="submit" disabled={result === 'sending'}>{result === 'sending' ? 'Sending request…' : 'Submit and view dashboard demo'}</button>
+    {result === 'sent' && <p className="demo-form-success" role="status">Your request is received. Opening the sample dashboard…</p>}
     {result === 'error' && <p className="demo-form-error" role="alert">{errorText}</p>}
   </form>;
 }

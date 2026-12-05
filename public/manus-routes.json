@@ -73,6 +73,10 @@
       "title": "Request a dealership walkthrough"
     },
     {
+      "path": "/demo/dashboard",
+      "title": "LOTIQ interactive dashboard sample"
+    },
+    {
       "path": "/es",
       "title": "LOTIQ en español"
     },
