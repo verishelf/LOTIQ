@@ -240,3 +240,28 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 /* Deal Pipeline's dealership-scoped CDK CRM lead feed */
 .cdk-leads-wrap{padding-top:0}.cdk-leads-panel .card-head{align-items:center;gap:12px}.cdk-leads-panel .card-head h3{margin:0}.cdk-leads-panel .card-head p{margin:5px 0 0;color:#8794a0;font-size:11px}.cdk-leads-panel .card-head button{display:flex;align-items:center;gap:6px;font-size:10px;padding:8px 10px}.cdk-leads-privacy{margin:0 0 15px;padding:9px 11px;border-radius:6px;background:#f5f8fb;color:#758493;font-size:10px;line-height:1.45}.cdk-leads-footer{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #edf0f2;color:#8996a3;font-size:10px}.cdk-leads-footer a{color:var(--blue)}
 @media(max-width:560px){.cdk-leads-wrap{padding:0 14px 24px}.cdk-leads-panel .card-head{align-items:flex-start}.cdk-leads-panel .card-head button{white-space:nowrap}.cdk-leads-footer{flex-direction:column}}
+
+
+/* Dashboard header flow and collapsible navigation */
+.topbar{position:sticky;top:0;left:auto;right:auto;z-index:30;height:72px}
+.content{padding-top:30px}
+.sidebar{transition:width .2s ease,transform .22s ease}
+.sidebar.collapsed{width:72px;padding-left:8px;padding-right:8px}
+.sidebar.collapsed .brand{font-size:0;justify-content:center;padding:0 0 34px}
+.sidebar.collapsed .brand .brand-mark{font-size:13px}
+.sidebar.collapsed .side-label,.sidebar.collapsed .side-link span,.sidebar.collapsed .side-bottom .side-link span{display:none}
+.sidebar.collapsed .side-link{justify-content:center;gap:0}
+.main.main-sidebar-collapsed{margin-left:72px}
+.desktop-sidebar-toggle{display:grid;place-items:center;flex:none;width:34px;height:34px;margin-right:10px;border:0;border-radius:7px;background:transparent;color:#617183}
+.desktop-sidebar-toggle:hover{background:#edf3ff;color:var(--blue)}
+@media(max-width:900px){
+  .main,.main.main-sidebar-collapsed{margin-left:0}
+  .main .content{padding-top:22px}
+  .sidebar.collapsed{width:272px;padding:18px 14px}
+  .sidebar.collapsed .brand{font-size:20px;justify-content:flex-start;padding:0 12px 34px}
+  .sidebar.collapsed .brand .brand-mark{font-size:13px}
+  .sidebar.collapsed .side-label,.sidebar.collapsed .side-link span,.sidebar.collapsed .side-bottom .side-link span{display:block}
+  .sidebar.collapsed .side-link{justify-content:flex-start;gap:11px}
+  .desktop-sidebar-toggle{display:none}
+}
+@media(max-width:560px){.main .content{padding-top:22px}}
