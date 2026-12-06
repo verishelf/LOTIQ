@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Loader2, LockKeyhole, X } from 'lucide-react';
+import { ArrowRight, Loader2, LockKeyhole, LogOut, X } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 export type CheckoutPlan = 'essentials' | 'growth' | 'group';
@@ -155,6 +155,28 @@ export default function CheckoutSignupModal({ plan, onClose }: Props) {
     }
   }
 
+  async function signOutFromModal() {
+    if (!supabase) {
+      setError('Unable to sign out right now. Please refresh and try again.');
+      return;
+    }
+
+    markBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+      setAccessToken('');
+      setAccountEmail('');
+      setMessage('You’re signed out. Create an account or sign in to continue to checkout.');
+    } catch (signOutError) {
+      setError(signOutError instanceof Error ? signOutError.message : 'Unable to sign out. Please try again.');
+    } finally {
+      markBusy(false);
+    }
+  }
+
   function closeIfIdle() {
     if (!busyRef.current) closeRef.current();
   }
@@ -177,6 +199,9 @@ export default function CheckoutSignupModal({ plan, onClose }: Props) {
             <div className="auth-message" role="status">{accountEmail ? <>Signed in as <strong>{accountEmail}</strong>. You don’t need to create another account.</> : 'Your LOTIQ account is ready. Continue to secure checkout.'}</div>
             <button ref={continueButtonRef} className="primary-btn login-submit" type="button" onClick={() => startCheckout(accessToken)} disabled={busy}>
               {busy ? <><Loader2 className="spin" size={14}/> Opening checkout…</> : <>Continue to Stripe checkout <ArrowRight size={14}/></>}
+            </button>
+            <button className="signup-modal-signout" type="button" onClick={signOutFromModal} disabled={busy}>
+              <LogOut size={14}/> Log out
             </button>
           </div>
         )}
