@@ -290,3 +290,21 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 @media(max-width:1050px){.public-demo-sidebar{width:215px}.public-demo-main{width:calc(100% - 215px);margin-left:215px}.public-demo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.public-demo-grid{grid-template-columns:1fr}.public-demo-recon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.public-demo-shell{display:block}.public-demo-sidebar{position:static;width:auto;padding:13px 14px}.public-demo-brand{padding:0 7px 12px}.public-demo-sidebar-label{padding:0 7px 7px}.public-demo-nav{flex-direction:row;overflow-x:auto}.public-demo-nav-link{width:auto;flex:none;padding:9px 10px;font-size:11px}.public-demo-sidebar-bottom{margin-top:10px;padding:10px 7px 0}.public-demo-sidebar-bottom p{margin-bottom:7px}.public-demo-sidebar-cta{justify-content:flex-start}.public-demo-main{width:100%;margin:0}.public-demo-topbar{height:60px;padding:0 14px}.public-demo-topbar-title{gap:7px;font-size:10px}.public-demo-topbar-title strong{font-size:11px}.public-demo-content{padding:17px 14px 24px}.public-demo-page-heading{align-items:flex-start;flex-direction:column;gap:10px}.public-demo-page-heading h1{font-size:23px}.public-demo-kpis{gap:9px}.public-demo-metric{padding:12px}.public-demo-metric strong{font-size:20px}.public-demo-card{padding:14px}.public-demo-recon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.public-demo-footer{flex-direction:column}}
 @media(max-width:390px){.public-demo-sample-badge{padding:6px;font-size:9px}.public-demo-icon-button{display:none}.public-demo-card-heading{align-items:flex-start}.public-demo-recon-grid{grid-template-columns:1fr}}
+
+/* Pre-checkout account creation dialog */
+.signup-modal-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(8,19,31,.62);backdrop-filter:blur(5px)}
+.signup-modal{position:relative;width:min(100%,520px);max-height:min(92vh,780px);overflow:auto;padding:34px;background:#fff;box-shadow:0 26px 80px rgba(5,17,29,.3)}
+.signup-modal-close{position:absolute;top:15px;right:15px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);cursor:pointer}
+.signup-modal-close:disabled{opacity:.5;cursor:wait}
+.signup-modal h2{margin:10px 38px 9px 0;color:var(--ink);font-size:29px;line-height:1.1;letter-spacing:-.045em}
+.signup-modal-copy{margin:0 0 21px;color:var(--muted);font-size:13px;line-height:1.55}
+.signup-modal-form label{display:block;margin:0 0 6px;color:var(--ink);font-size:12px;font-weight:700}
+.signup-modal-form .input{display:block;width:100%;margin:0 0 14px;padding:11px 12px;font-size:13px}
+.signup-modal-form .input:disabled{background:#f5f7f9;color:#7f8a94}
+.signup-modal-form .login-submit{margin-top:5px;min-height:43px;font-size:13px}
+.signup-modal-account{margin-top:17px;color:var(--muted);font-size:12px;text-align:center}
+.signup-modal-account a{color:var(--blue);font-weight:700;text-decoration:none}
+.signup-modal-account a:hover{text-decoration:underline}
+.signup-modal-security{display:flex;align-items:flex-start;justify-content:center;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid #edf0f2;color:var(--muted);font-size:11px;line-height:1.45;text-align:center}
+.signup-modal-security svg{flex:none;margin-top:1px;color:#6d8192}
+@media(max-width:560px){.signup-modal-overlay{align-items:end;padding:10px}.signup-modal{width:100%;max-height:92dvh;padding:28px 21px 22px;border-radius:16px}.signup-modal h2{font-size:25px}.signup-modal-close{top:11px;right:11px}}
