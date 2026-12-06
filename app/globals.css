@@ -308,3 +308,4 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 .signup-modal-security{display:flex;align-items:flex-start;justify-content:center;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid #edf0f2;color:var(--muted);font-size:11px;line-height:1.45;text-align:center}
 .signup-modal-security svg{flex:none;margin-top:1px;color:#6d8192}
 @media(max-width:560px){.signup-modal-overlay{align-items:end;padding:10px}.signup-modal{width:100%;max-height:92dvh;padding:28px 21px 22px;border-radius:16px}.signup-modal h2{font-size:25px}.signup-modal-close{top:11px;right:11px}}
+.signup-modal-existing .login-submit{margin-top:4px;min-height:43px;font-size:13px}
