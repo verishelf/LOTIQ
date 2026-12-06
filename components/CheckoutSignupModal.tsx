@@ -1,0 +1,171 @@
+'use client';
+
+import Link from 'next/link';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { ArrowRight, Loader2, LockKeyhole, X } from 'lucide-react';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+
+export type CheckoutPlan = 'essentials' | 'growth' | 'group';
+
+const planNames: Record<CheckoutPlan, string> = {
+  essentials: 'Essentials',
+  growth: 'Growth',
+  group: 'Group',
+};
+
+type Props = { plan: CheckoutPlan; onClose: () => void };
+
+export default function CheckoutSignupModal({ plan, onClose }: Props) {
+  const [form, setForm] = useState({ fullName: '', dealershipName: '', email: '', password: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [accessToken, setAccessToken] = useState('');
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const firstInputRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef(onClose);
+  const busyRef = useRef(false);
+
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
+
+  function markBusy(value: boolean) {
+    busyRef.current = value;
+    setBusy(value);
+  }
+
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => firstInputRef.current?.focus());
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        if (!busyRef.current) closeRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = modalRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href]');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, []);
+
+  function update(key: keyof typeof form, value: string) {
+    setForm(current => ({ ...current, [key]: value }));
+  }
+
+  async function startCheckout(token: string) {
+    markBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ plan }),
+      });
+      const checkout = await response.json();
+      if (!response.ok || !checkout.url) throw new Error(checkout.error || 'Unable to start secure checkout.');
+      window.location.assign(checkout.url);
+    } catch (checkoutError) {
+      setError(checkoutError instanceof Error ? checkoutError.message : 'Unable to start secure checkout.');
+      markBusy(false);
+    }
+  }
+
+  async function createAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    if (accessToken) {
+      await startCheckout(accessToken);
+      return;
+    }
+    if (!supabase || !isSupabaseConfigured) {
+      setError('Account creation is not configured for this deployment.');
+      return;
+    }
+
+    markBusy(true);
+    try {
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: form.email,
+        password: form.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/signup?plan=${plan}`,
+          data: { full_name: form.fullName, dealership_name: form.dealershipName },
+        },
+      });
+      if (signUpError) throw signUpError;
+      if (!data.user) throw new Error('LOTIQ could not create your account. Please try again.');
+      if (!data.session) {
+        setAwaitingConfirmation(true);
+        setMessage('Check your email and confirm your account. The confirmation link will return you to LOTIQ and continue to Stripe Checkout.');
+        markBusy(false);
+        return;
+      }
+      setAccessToken(data.session.access_token);
+      setMessage('Account created. Opening secure Stripe Checkout…');
+      await startCheckout(data.session.access_token);
+    } catch (signupError) {
+      setError(signupError instanceof Error ? signupError.message : 'Unable to create your account. Please try again.');
+      markBusy(false);
+    }
+  }
+
+  function closeIfIdle() {
+    if (!busyRef.current) closeRef.current();
+  }
+
+  return (
+    <div className="signup-modal-overlay" onMouseDown={event => { if (event.target === event.currentTarget) closeIfIdle(); }}>
+      <div className="signup-modal card" role="dialog" aria-modal="true" aria-labelledby="signup-modal-title" aria-describedby="signup-modal-description" ref={modalRef}>
+        <button className="signup-modal-close" type="button" aria-label="Close account creation" onClick={closeIfIdle} disabled={busy}><X size={18}/></button>
+        <div className="eyebrow">{planNames[plan]} plan · secure checkout</div>
+        <h2 id="signup-modal-title">Create your LOTIQ account</h2>
+        <p className="signup-modal-copy" id="signup-modal-description">Set up your dealership workspace first. Once your account is ready, you’ll continue to Stripe to enter payment details.</p>
+
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        {message && <div className="auth-message" role="status">{message}</div>}
+
+        {!awaitingConfirmation && (
+          <form className="signup-modal-form" onSubmit={createAccount}>
+            {!accessToken && <>
+              <label htmlFor="signup-full-name">Your name</label>
+              <input ref={firstInputRef} className="input" id="signup-full-name" value={form.fullName} onChange={event => update('fullName', event.target.value)} placeholder="Paco Posada" autoComplete="name" required disabled={busy}/>
+              <label htmlFor="signup-dealership">Dealership or group name</label>
+              <input className="input" id="signup-dealership" value={form.dealershipName} onChange={event => update('dealershipName', event.target.value)} placeholder="Your dealership" autoComplete="organization" required disabled={busy}/>
+              <label htmlFor="signup-email">Work email</label>
+              <input className="input" id="signup-email" type="email" value={form.email} onChange={event => update('email', event.target.value)} placeholder="you@dealership.com" autoComplete="email" required disabled={busy}/>
+              <label htmlFor="signup-password">Password</label>
+              <input className="input" id="signup-password" type="password" value={form.password} onChange={event => update('password', event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} required disabled={busy}/>
+            </>}
+            <button className="primary-btn login-submit" type="submit" disabled={busy}>
+              {busy ? <><Loader2 className="spin" size={14}/> {accessToken ? 'Opening checkout…' : 'Creating account…'}</> : <>{accessToken ? 'Continue to Stripe' : 'Create account & continue'} <ArrowRight size={14}/></>}
+            </button>
+          </form>
+        )}
+
+        <div className="signup-modal-account">Already have a LOTIQ account? <Link href={`/login?plan=${plan}`}>Sign in to continue</Link></div>
+        <div className="signup-modal-security"><LockKeyhole size={14}/> Your account is protected by Supabase Auth. Payment details are entered on Stripe.</div>
+      </div>
+    </div>
+  );
+}
