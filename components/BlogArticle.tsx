@@ -20,7 +20,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
         mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
         author: { '@type': 'Organization', name: `${siteName} Editorial`, url: siteUrl },
         publisher: { '@type': 'Organization', name: siteName, url: siteUrl },
-        articleSection: 'Dealership software buying guides',
+        articleSection: 'Dealership operations field guides',
         keywords: post.keywords,
       },
       {
@@ -40,7 +40,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
     <article className="seo-guide blog-article">
       <header className="seo-guide-hero">
         <div className="container">
-          <div className="eyebrow">DEALERSHIP SOFTWARE BUYING GUIDE</div>
+          <div className="eyebrow">LOTIQ DEALERSHIP FIELD GUIDE</div>
           <h1>{post.title}</h1>
           <p>{post.description}</p>
           <div className="blog-article-meta">
@@ -63,7 +63,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
         <div className="seo-guide-content">
           <p className="seo-guide-lead">{post.intro}</p>
           <aside className="blog-editorial-note">
-            This is a category-based buying guide, not an independently tested vendor ranking. Confirm feature availability, data connections, and pricing directly with each provider. LOTIQ is an operations-intelligence layer, not a DMS replacement.
+            Definitions, timing targets, permissions, and integrations vary by dealership. Confirm measures against your own records and policies. LOTIQ is an operations-intelligence layer, not a DMS replacement.
           </aside>
           {post.sections.map(section => <section id={section.id} className="seo-guide-section" key={section.id}>
             <h2>{section.title}</h2>
@@ -72,7 +72,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
           </section>)}
           <section id="sources" className="seo-guide-section blog-sources">
             <h2>Sources and further reading</h2>
-            <p>These links describe product categories or vendor-stated capabilities. They are included for verification, not as endorsements or independent performance comparisons.</p>
+            <p>These sources provide context and further reading. Study findings apply to the source’s stated sample and period; vendor materials are not independent product comparisons.</p>
             <ul>{post.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
           </section>
           <section className="seo-guide-related">

@@ -4,6 +4,8 @@ type BlogRelated = { label: string; href: string };
 
 type BlogDraft = {
   slug: string;
+  publishedAt?: string;
+  displayDate?: string;
   title: string;
   seoTitle: string;
   description: string;
@@ -91,6 +93,87 @@ const drafts: BlogDraft[] = [
       { label: 'Compare dealership inventory software', href: '/blog/best-dealership-inventory-software' },
     ],
   },
+  {
+    slug: 'dealership-fixed-ops-kpis',
+    publishedAt: '2026-12-07',
+    displayDate: 'December 7, 2026',
+    title: 'Dealership Fixed Ops KPIs: A Practical Guide to Better Decisions',
+    seoTitle: 'Dealership Fixed Ops KPIs: Metrics to Track',
+    description: 'Learn which dealership fixed operations KPIs to define, how to review service and parts performance, and how to turn metrics into accountable action.',
+    excerpt: 'Build a practical fixed-ops scorecard around service capacity, parts availability, customer follow-through, and clear metric definitions—not borrowed benchmarks.',
+    intro: 'Dealership fixed operations KPIs are useful when they answer a specific operating question. A monthly gross figure may describe the result, but it will not by itself show whether work is waiting for an estimate, a technician, a part, or a customer decision. Build a small scorecard that links service and parts performance to the work behind it, and make every measure traceable to a source, owner, and review cadence.',
+    keywords: ['dealership fixed ops KPIs', 'fixed operations metrics', 'service department KPIs', 'parts department metrics'],
+    sections: [
+      { title: 'Start with a decision, not a dashboard', paragraphs: ['Choose a business question before selecting a metric. If the concern is capacity, look at sold hours and how available technician time is being used. If the concern is parts availability, examine fill, special orders, lost sales, and inventory aging using definitions your team agrees on. If the concern is customer follow-through, review open recommendations and the outcome of approved outreach.', 'NADA’s fixed-operations training describes analyzing service and parts performance with financial statements and DMS reports. Its topics include hours sold, gross retention, technician proficiency, work mix, parts turns, lost sales, obsolescence, and customer communication. Use those as prompts for your own analysis, not as a universal scorecard or target.'] },
+      { title: 'Separate service capacity and work mix', paragraphs: ['A service scorecard can combine financial measures with workflow indicators. Depending on your operation, that may include labor hours sold, effective labor rate, technician proficiency or productivity, repair-order mix, and time spent waiting for approval or a required part. These measures describe different things; do not treat one as a substitute for another.', 'Write down the exact numerator, denominator, exclusions, and date range for each KPI. For example, define what counts as available technician hours and which repair orders belong in a work-mix comparison. Compare like with like across stores and periods, and investigate changes in underlying records before attributing them to a staffing or process decision.'] },
+      { title: 'Connect parts measures to repair-order flow', paragraphs: ['Parts metrics should help explain whether service work can proceed and whether stock is supporting demand. Review parts sales and gross alongside turns, special orders, emergency purchases, lost sales, and obsolete inventory. A high-level total can conceal a specific availability problem, while a rising inventory balance does not tell you which items are slow-moving or needed for current work.', 'Pair a parts measure with a service workflow signal. If repair orders wait on parts, check the affected orders, order status, supplier timing, and the person responsible for updating the customer or rescheduling work. This connects the report to an operational next step instead of making the parts team accountable for a number without context.'] },
+      { title: 'Add customer and follow-through indicators', paragraphs: ['Revenue and productivity measures are incomplete if the team cannot see whether customers received clear information or whether promised follow-up happened. Consider tracking time to first update, work awaiting customer authorization, callbacks due, appointment outcomes, and pickup readiness. Keep potential work, scheduled work, completed work, and collected revenue distinct in reports.', 'Cox Automotive’s 2025 Service Industry Study reported that nearly 45% of surveyed vehicle owners were dissatisfied with their dealership service experience, primarily citing unexpected costs and poor communication. The study surveyed 1,974 owners who had serviced a car in the prior 12 months, between April and May 2025. Treat this as customer-experience context, not proof that any single KPI or workflow will change retention.'] },
+      { title: 'Set definitions, owners, and a review rhythm', paragraphs: ['Give each KPI a named owner, a data source, a definition, and a review schedule. Managers should be able to open a sample record behind the reported total, understand when it last changed, and see what action is due. When source systems define the same field differently, document the chosen definition before comparing rooftops.', 'Start with a short weekly review of exceptions and one monthly trend review. Ask what changed, which source records explain the change, and who will test the next process adjustment. Change a measure only when its definition or purpose changes, and preserve the old definition when comparing historical periods. A dashboard is a view into the work, not a replacement for a clear operating decision.'] },
+    ],
+    sources: [
+      { label: 'NADA — Fixed Operations tailored training', url: 'https://www.nada.org/nada/education-consulting/tailored-training/fixed-operations' },
+      { label: 'Cox Automotive — 2025 dealership service-visit study', url: 'https://www.coxautoinc.com/insights/new-cox-automotive-study-finds-dealerships-have-lost-12-of-service-visits-to-competition-since-2018/' },
+    ],
+    related: [
+      { label: 'Dealership service follow-up workflow', href: '/resources/dealership-service-follow-up-workflow' },
+      { label: 'Service drive workflow: appointment to pickup', href: '/blog/dealership-service-drive-workflow' },
+      { label: 'LOTIQ analytics', href: '/solutions/analytics' },
+    ],
+  },
+  {
+    slug: 'dealership-service-drive-workflow',
+    publishedAt: '2026-12-07',
+    displayDate: 'December 7, 2026',
+    title: 'Dealership Service Drive Workflow: From Appointment to Pickup',
+    seoTitle: 'Dealership Service Drive Workflow: A Practical Guide',
+    description: 'Map a dealership service drive workflow from scheduling and check-in through inspection, authorization, repair, payment, and pickup.',
+    excerpt: 'A service-drive workflow guide for dealership teams: make each handoff, customer update, authorization, and pickup step visible from appointment to closeout.',
+    intro: 'A dealership service drive workflow is the chain of handoffs that moves a customer and vehicle from an appointment to a completed repair and pickup. The steps differ by store, but the operating questions are consistent: who owns the next action, what information does the customer need, and how will the team know the work is ready to move forward? Map the real process before adding reminders or another status screen.',
+    keywords: ['dealership service drive workflow', 'service lane process', 'dealership service department workflow', 'service drive management'],
+    sections: [
+      { title: 'Prepare before the appointment', paragraphs: ['Start with the appointment record and the customer’s stated concern. Confirm the date, promised service, contact preference, transportation need, and any known parts or technician constraint. Route the appointment to the right team and make unassigned or incomplete records visible before the vehicle arrives.', 'Use one source of truth for the appointment and repair order. If staff must copy information between tools, identify which record is authoritative and how a change is carried forward. The goal is to arrive ready for check-in, not to create parallel customer records that can drift apart.'] },
+      { title: 'Make check-in a clear handoff', paragraphs: ['At arrival, confirm the requested work and capture new concerns in the dealership’s approved system. Set expectations for inspection, authorization, and the next update. Give the repair order a clear owner or queue so a vehicle does not become invisible between the drive and the shop.', 'Separate the customer’s requested work from technician findings and additional recommendations. That distinction helps advisors explain what was requested, what was inspected, and what still requires a decision. Follow the dealership’s procedures for documenting consent, estimates, and changes to authorized work.'] },
+      { title: 'Track inspection, estimate, and authorization', paragraphs: ['After inspection, record findings and the estimate in the appropriate system, then track whether the customer has received and responded to it. A repair order awaiting authorization is in a different state from one awaiting parts or technician time. Show the next owner and next contact time so an unresolved decision is not buried in a general “in progress” status.', 'Cox Automotive’s 2025 Service Industry Study said unexpected costs and poor communication were leading sources of dissatisfaction in dealership service experiences. That is a reason to make estimates and updates understandable and timely; it does not establish that a specific script, tool, or metric will improve satisfaction.'] },
+      { title: 'Coordinate repair, status updates, and exceptions', paragraphs: ['Once work is authorized, make the assigned technician or team, required parts, and expected next update visible to the people coordinating the repair. If a part is delayed, a scope changes, or the promised completion time moves, route the exception to an owner and update the customer through an approved channel.', 'Avoid noisy notifications that simply repeat a status. A useful alert tells the recipient what changed and what decision or action is needed. Keep a concise history of key handoffs, approvals, and customer updates so a teammate can take over without restarting the conversation.'] },
+      { title: 'Close the loop at payment and pickup', paragraphs: ['Before contacting the customer for pickup, verify the work is complete, the repair order reflects the final status, and the vehicle is ready under the dealership’s process. Assign responsibility for any payment or pickup dependency, and make promised pickup arrangements visible. After delivery, record the closeout accurately and set any permitted follow-up with a clear reason and owner.', 'Review a sample of closed repair orders to find the points where vehicles or customer updates wait longest. Track the age of work in each locally defined stage, time to first update, work awaiting authorization, and pickup readiness. Define the clock and exclusions before comparing teams or rooftops. For a dedicated follow-up process, see LOTIQ’s dealership service follow-up workflow guide.'] },
+    ],
+    sources: [
+      { label: 'Cox Automotive — 2025 dealership service-visit study', url: 'https://www.coxautoinc.com/insights/new-cox-automotive-study-finds-dealerships-have-lost-12-of-service-visits-to-competition-since-2018/' },
+      { label: 'NADA — Fixed Operations tailored training', url: 'https://www.nada.org/nada/education-consulting/tailored-training/fixed-operations' },
+    ],
+    related: [
+      { label: 'Dealership fixed operations KPIs', href: '/blog/dealership-fixed-ops-kpis' },
+      { label: 'Dealership service follow-up workflow', href: '/resources/dealership-service-follow-up-workflow' },
+      { label: 'Service recovery solution', href: '/solutions/service-recovery' },
+    ],
+  },
+  {
+    slug: 'used-car-reconditioning-checklist',
+    publishedAt: '2026-12-07',
+    displayDate: 'December 7, 2026',
+    title: 'Used Car Reconditioning Checklist: Intake to Frontline-Ready',
+    seoTitle: 'Used Car Reconditioning Checklist for Dealerships',
+    description: 'A dealership used-car reconditioning checklist for intake, inspection, estimates, approval, parts, repairs, quality control, and merchandising handoffs.',
+    excerpt: 'A practical used-car recon checklist for capturing the next step, owner, dependency, and ready-to-retail decision at each stage.',
+    intro: 'A used-car reconditioning checklist works best when it describes your store’s actual handoffs instead of imposing a universal sequence. Some work can run in parallel; other work depends on an inspection, approval, part, or outside vendor. Capture the status and next decision for each vehicle so managers can tell the difference between active work and a unit that is simply waiting.',
+    keywords: ['used car reconditioning checklist', 'dealership recon process', 'used vehicle reconditioning workflow', 'frontline ready checklist'],
+    sections: [
+      { title: 'At intake, establish the vehicle and the plan', paragraphs: ['Create or verify the vehicle record in the dealership’s system of record. Capture the source, arrival or acquisition details, location, key condition notes, and the person or team responsible for the first inspection. Confirm that the stock or vehicle identifiers match across the records teams will use.', 'Set the intended next decision early: inspect and estimate, route to an outside vendor, hold for documentation, or move through another store-defined path. The intake checklist should flag missing information and make it clear who resolves it before work is scheduled.'] },
+      { title: 'Inspect and document condition', paragraphs: ['Use a consistent inspection template suited to the dealership’s policies and the vehicle. Record findings, photos or supporting documents where appropriate, safety concerns, and recommended work in the approved system. Separate observed facts from estimates and decisions so later teams can understand what was found and why work was proposed.', 'A complete inspection should lead to a reviewable work plan. Identify items that need estimates, authorization, parts, specialist or vendor work, or a further decision about the vehicle. Do not treat an inspection status alone as approval to perform every recommended repair.'] },
+      { title: 'Estimate, approve, and sequence work', paragraphs: ['For each work item, record the estimate, decision-maker, approval status, and any store-defined limit or exception. Set a clear owner for decisions that are not automatic. Keep approved work separate from work still awaiting review, and document changes when new findings alter the scope.', 'Sequence jobs around actual prerequisites and capacity. Some mechanical, cosmetic, parts, and vendor tasks may happen in parallel; others require a specific order. Make dependencies visible to the teams involved and use the dealership’s policy for safety, spending, and quality decisions. Avoid adopting someone else’s turnaround target as a universal benchmark.'] },
+      { title: 'Track parts, repair, detail, and outside work', paragraphs: ['For each active task, capture its owner, current status, start or update time, expected next step, and any blocker that matters to the next handoff. Distinguish work being performed from units waiting for a quote, approval, parts, vendor, or shop capacity. When work leaves the dealership, record where the vehicle is and who is responsible for the follow-up.', 'Cox Automotive’s used-vehicle reconditioning guidance emphasizes process ownership and timely estimates and approvals. The article is dated 2016 and reflects vendor-authored industry guidance, so use it as a process prompt rather than a current performance benchmark. Define targets from your own workflow and capacity.'] },
+      { title: 'Verify frontline readiness before merchandising', paragraphs: ['Before a vehicle is marked frontline-ready, use a named quality-control step to verify required work is complete and the record is accurate. Confirm store-defined safety and quality checks, final location, photo or merchandising requirements, and that any remaining hold is visible. Make the person who clears the final readiness state accountable for that decision.', 'Review the time spent in each locally defined stage, the number of units waiting by reason, approval delays, reopened work, and time from completion to merchandising. Define start and stop events consistently. A total turnaround number can hide the exact handoff that needs attention, while a stage-level view can point to the owner and dependency to investigate.'] },
+      { title: 'Use the checklist as a live workflow', paragraphs: ['Assign each stage a responsible role, an expected next action, and an escalation path for overdue or blocked work. Review a small sample of vehicle records with recon, service, parts, used-car, and merchandising staff to check whether the workflow matches what people actually do. Update the checklist when the process changes and communicate which system remains authoritative for each field.', 'LOTIQ is an operations-intelligence layer that connects signals from inventory, recon, service, and workflow processes above existing systems. It is not a DMS replacement. Available data connections depend on setup, so confirm the records and handoffs relevant to your dealership.'] },
+    ],
+    sources: [
+      { label: 'Cox Automotive — Five pointers to improve used-vehicle reconditioning', url: 'https://www.coxautoinc.com/insights/five-pointers-to-improve-your-used-vehicle-reconditioning-process/' },
+      { label: 'LOTIQ — Automotive recon software overview', url: 'https://www.lotiq.shop/resources/automotive-recon-software' },
+    ],
+    related: [
+      { label: 'Dealership recon delay checklist', href: '/resources/dealership-recon-delay-checklist' },
+      { label: 'Compare auto recon software', href: '/blog/best-auto-recon-software' },
+    ],
+  },
 ];
 
 function sectionId(title: string, index: number): string {
@@ -100,8 +183,8 @@ function sectionId(title: string, index: number): string {
 
 export const blogPosts: BlogPost[] = drafts.map(draft => ({
   ...draft,
-  publishedAt: '2026-12-04',
-  displayDate: 'December 4, 2026',
+  publishedAt: draft.publishedAt ?? '2026-12-04',
+  displayDate: draft.displayDate ?? 'December 4, 2026',
   sections: draft.sections.map((section, index) => ({ ...section, id: sectionId(section.title, index) })),
 }));
 
