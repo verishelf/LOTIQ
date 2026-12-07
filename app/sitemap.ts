@@ -5,6 +5,7 @@ const routes = [
   '/', '/product', '/product/inventory', '/product/recon', '/product/ai-operations',
   '/solutions/action-center', '/solutions/analytics', '/solutions/integrations', '/solutions/service-recovery',
   '/demo', '/blog', '/blog/best-dealership-software', '/blog/best-dealership-inventory-software', '/blog/best-auto-recon-software',
+  '/blog/dealership-fixed-ops-kpis', '/blog/dealership-service-drive-workflow', '/blog/used-car-reconditioning-checklist',
   '/resources/dealership-operations-software', '/resources/automotive-recon-software',
   '/resources/dealership-recon-delay-checklist', '/resources/dealership-service-follow-up-workflow',
   '/resources/luxury-exotic-dealership-operations',
