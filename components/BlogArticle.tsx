@@ -5,6 +5,15 @@ import TrackedDemoLink from './TrackedDemoLink';
 import { siteName, siteUrl } from '../lib/seo';
 import type { BlogPost } from '../lib/blog';
 
+function renderInlineLinks(text: string) {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, index) => {
+    const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (!match || !match[2].startsWith('/') || match[2].startsWith('//')) return part;
+    return <Link href={match[2]} key={index}>{match[1]}</Link>;
+  });
+}
+
 export default function BlogArticle({ post }: { post: BlogPost }) {
   const pageUrl = new URL(`/blog/${post.slug}`, siteUrl).toString();
   const structuredData = {
@@ -67,8 +76,8 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
           </aside>
           {post.sections.map(section => <section id={section.id} className="seo-guide-section" key={section.id}>
             <h2>{section.title}</h2>
-            {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-            {section.bullets && <ul>{section.bullets.map(item => <li key={item}>{item}</li>)}</ul>}
+            {section.paragraphs.map(paragraph => <p key={paragraph}>{renderInlineLinks(paragraph)}</p>)}
+            {section.bullets && <ul>{section.bullets.map(item => <li key={item}>{renderInlineLinks(item)}</li>)}</ul>}
           </section>)}
           <section id="sources" className="seo-guide-section blog-sources">
             <h2>Sources and further reading</h2>
