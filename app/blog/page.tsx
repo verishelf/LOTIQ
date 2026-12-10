@@ -5,7 +5,7 @@ import SiteFooter from '../../components/SiteFooter';
 import { blogPosts } from '../../lib/blog';
 import { pageMetadata, siteName, siteUrl } from '../../lib/seo';
 
-const description = 'Practical, source-linked guides for dealership fixed operations, service workflows, inventory, and vehicle reconditioning.';
+const description = 'Source-linked guides for dealership fixed operations, parts inventory, service workflows, used-car aging, and reconditioning.';
 export const metadata: Metadata = pageMetadata('Dealership Software Guides and Insights', description, '/blog');
 
 export default function BlogIndexPage() {
@@ -37,7 +37,7 @@ export default function BlogIndexPage() {
         <p>Source-linked field guides for fixed operations, service workflows, inventory, and reconditioning. Start with the work your team needs to improve, then compare processes and tools against it.</p>
       </div>
     </header>
-    <section className="container blog-index-content" aria-label="Dealership software buying guides">
+    <section className="container blog-index-content" aria-label="Dealership operations field guides">
       <div className="blog-index-grid">
         {blogPosts.map(post => <article className="blog-card" key={post.slug}>
           <div className="blog-card-label">DEALERSHIP FIELD GUIDE</div>
