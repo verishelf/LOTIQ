@@ -36,7 +36,7 @@ function stringValue(value:unknown){return typeof value==='string'?value:undefin
 
 export async function POST(request:Request){
   if(!stripe||!process.env.STRIPE_WEBHOOK_SECRET)return new NextResponse('Stripe webhook is not configured.',{status:503});
-  const signature=headers().get('stripe-signature');
+  const signature=(await headers()).get('stripe-signature');
   if(!signature)return new NextResponse('Missing Stripe signature.',{status:400});
   const payload=await request.text();
   let event:Stripe.Event;

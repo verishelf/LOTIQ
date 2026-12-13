@@ -1,3 +1,12 @@
 import type { Metadata } from 'next';
-export const metadata: Metadata = { robots: { index: false, follow: false } };
-export default function LoginLayout({children}:{children:React.ReactNode}){return children;}
+import type { ReactNode } from 'react';
+
+export const metadata: Metadata = {
+  title: 'Sign In',
+  description: 'Securely sign in to your LOTIQ dealership operations workspace.',
+  robots: { index: false, follow: false },
+};
+
+export default function LoginLayout({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}

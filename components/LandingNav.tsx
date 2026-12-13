@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, BarChart3, CarFront, ChevronDown, CircleCheck, GitBranch, LayoutDashboard, Menu, MessageSquareText, Sparkles, Wrench, X } from 'lucide-react';
+import TrackedDemoLink from './TrackedDemoLink';
 const productLinks=[['Overview','See the dealership control tower.','/product',<LayoutDashboard size={16}/>],['AI Operations','Evidence-backed daily decisions.','/product/ai-operations',<Sparkles size={16}/>],['Inventory','Find aging and profit risk.','/product/inventory',<CarFront size={16}/>],['Recon','Move vehicles to the front line.','/product/recon',<Wrench size={16}/>]] as const;
 const solutionLinks=[['Service recovery','Recover declined work and follow-ups.','/solutions/service-recovery',<MessageSquareText size={16}/>],['Action center','Assign the next best work.','/solutions/action-center',<CircleCheck size={16}/>],['Analytics','Track operational performance.','/solutions/analytics',<BarChart3 size={16}/>],['Integrations','Connect your dealership stack.','/solutions/integrations',<GitBranch size={16}/>]] as const;
 const languages=[['English','/'],['Español','/es'],['Français','/fr'],['Português','/pt']];
@@ -29,7 +30,7 @@ export default function LandingNav(){
         <details className="nav-language"><summary>Language</summary><div>{languages.map(([label,href])=><Link href={href} key={href} onClick={close}>{label}</Link>)}</div></details>
       </div>
       <button className="mobile-menu-toggle" aria-label="Open menu" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Menu size={21}/></button>
-      <div className="landing-actions"><Link className="link-btn" href="/login">Sign In</Link><Link className="primary-btn" href="/demo" data-track-event="demo_cta_click" data-track-location="header">Request a demo</Link></div>
+      <div className="landing-actions"><Link className="link-btn" href="/login">Sign In</Link><TrackedDemoLink className="primary-btn" location="header">Request a demo</TrackedDemoLink></div>
     </nav>
     {/* Keep fixed overlays outside the header's backdrop-filter containing block. */}
     {mobileOpen&&createPortal(<>
@@ -47,7 +48,7 @@ export default function LandingNav(){
           <summary><span>Language</span><ChevronDown size={16}/></summary>
           <div className="mobile-language-options">{languages.map(([label,href])=><Link href={href} key={href} onClick={close}>{label}</Link>)}</div>
         </details>
-        <Link className="primary-btn mobile-menu-cta" href="/demo" data-track-event="demo_cta_click" data-track-location="mobile-menu" onClick={close}>Request a demo</Link><Link className="mobile-menu-signin" href="/login" onClick={close}>Sign In</Link>
+        <TrackedDemoLink className="primary-btn mobile-menu-cta" location="mobile-menu" onClick={close}>Request a demo</TrackedDemoLink><Link className="mobile-menu-signin" href="/login" onClick={close}>Sign In</Link>
       </aside>
     </>,document.body)}
   </div>;

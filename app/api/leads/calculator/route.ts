@@ -1,24 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { calculateProfitRecovery, normalizeCalculatorInputs, roundOpportunity } from '../../../../lib/profit-recovery-calculator';
+import { getSafeUtmParams } from '../../../../lib/utm';
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const text = (value: unknown, max: number) => String(value || '').trim().slice(0, max);
 
-function leadScore(role: string, rooftops: number, monthlyDeliveries: number, agingUnits: number, email: string) {
-  let score = 0;
-  if (/principal|owner|general manager/i.test(role)) score += 30;
-  if (rooftops >= 3) score += 25;
-  if (monthlyDeliveries >= 100) score += 20;
-  if (agingUnits >= 15) score += 15;
-  if (!/@(gmail|yahoo|hotmail|outlook|icloud)\./i.test(email)) score += 10;
-  return score;
-}
-
 export async function POST(request: Request) {
   try {
     const body = await request.json() as Record<string, unknown>;
-    if (text(body.website, 100)) return NextResponse.json({ ok: true, leadScore: 0 });
+    if (text(body.website, 100)) return NextResponse.json({ ok: true, captured: false });
 
     const firstName = text(body.firstName, 60);
     const lastName = text(body.lastName, 60);
@@ -34,6 +25,7 @@ export async function POST(request: Request) {
     const inputs = normalizeCalculatorInputs((body.inputs || {}) as Record<string, unknown>);
     const results = calculateProfitRecovery(inputs);
     const focusArea = `Calculator: ${roundOpportunity(results.totalMonthlyOpportunity)} monthly opportunity; ${inputs.averageDaysToFrontline} days to frontline; ${inputs.rooftops} rooftops`.slice(0, 120);
+    const utm = getSafeUtmParams(new URL(request.url).search);
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://iyqhrdawwsbyfsmmkloe.supabase.co';
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_akkq3U-p45wRfrkeSXca5w_4Oyk39GW';
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -45,14 +37,15 @@ export async function POST(request: Request) {
       focus_area: focusArea,
       landing_path: '/tools/dealership-profit-recovery-calculator',
       consent_given: consentMarketing,
-      utm_source: text(new URL(request.url).searchParams.get('utm_source'), 200) || null,
-      utm_medium: text(new URL(request.url).searchParams.get('utm_medium'), 200) || null,
-      utm_campaign: text(new URL(request.url).searchParams.get('utm_campaign'), 200) || null,
+      utm_source: utm.utm_source || null,
+      utm_medium: utm.utm_medium || null,
+      utm_campaign: utm.utm_campaign || null,
+      utm_term: utm.utm_term || null,
+      utm_content: utm.utm_content || null,
     });
     if (error) return NextResponse.json({ error: 'We could not save your report right now. Please try again.' }, { status: 502 });
 
-    const score = leadScore(role, inputs.rooftops, inputs.monthlyDeliveries, inputs.vehiclesOverAgingTarget, email);
-    return NextResponse.json({ ok: true, leadScore: score, monthlyOpportunity: roundOpportunity(results.totalMonthlyOpportunity) });
+    return NextResponse.json({ ok: true, captured: true });
   } catch {
     return NextResponse.json({ error: 'We could not save your report right now. Please try again.' }, { status: 400 });
   }

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'LOTIQ — dealership operations intelligence field guides';
+export const alt = 'LOTIQ — dealership operations intelligence';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -25,11 +25,11 @@ export default function OpenGraphImage() {
           <div style={{ width: 17, height: 34, borderRadius: 8, background: '#54a8ff' }} />
           <span style={{ fontSize: 31, fontWeight: 800, letterSpacing: 3 }}>LOTIQ</span>
         </div>
-        <span style={{ fontSize: 17, letterSpacing: 2, color: '#aac1d9' }}>DEALERSHIP FIELD GUIDES</span>
+        <span style={{ fontSize: 17, letterSpacing: 2, color: '#aac1d9' }}>DEALERSHIP OPERATIONS INTELLIGENCE</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 900 }}>
         <div style={{ fontSize: 60, fontWeight: 700, lineHeight: 1.12 }}>
-          Clarity for the work behind dealership performance.
+          One clear operating view for dealership teams.
         </div>
         <div style={{ marginTop: 28, fontSize: 25, color: '#bfd0e0' }}>
           Inventory · Recon · Service · Fixed Operations

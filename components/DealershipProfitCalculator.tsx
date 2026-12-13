@@ -1,8 +1,11 @@
 'use client';
 
-import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
 import { calculateProfitRecovery, roundOpportunity, type CalculatorInputs } from '../lib/profit-recovery-calculator';
+import { getStoredFirstTouchUtm, withUtmAttribution } from '../lib/utm';
+import { isConfirmedLeadCaptureResponse } from '../lib/lead-capture';
+import TrackedDemoLink from './TrackedDemoLink';
 
 type LeadStatus = 'idle' | 'sending' | 'sent' | 'error';
 const initialInputs: CalculatorInputs = { dealershipType: 'Franchise', monthlyDeliveries: 120, rooftops: 1, usedVehiclesPerMonth: 80, averageDaysToFrontline: 12, averageGrossPerUsedVehicle: 3000, vehiclesOverAgingTarget: 15, declinedServiceOpportunities: 100, serviceRecoveryRate: 0.08, averageRepairOrderValue: 450 };
@@ -15,6 +18,7 @@ export default function DealershipProfitCalculator() {
   const [showResult, setShowResult] = useState(false);
   const [leadStatus, setLeadStatus] = useState<LeadStatus>('idle');
   const [error, setError] = useState('');
+  const started = useRef(false);
   const results = useMemo(() => calculateProfitRecovery(inputs), [inputs]);
 
   function update(name: keyof CalculatorInputs, value: string) {
@@ -24,9 +28,14 @@ export default function DealershipProfitCalculator() {
     const dataLayer = (window as Window & { dataLayer?: Record<string, unknown>[] }).dataLayer;
     dataLayer?.push({ event, ...detail });
   }
+  function trackStarted() {
+    if (started.current) return;
+    started.current = true;
+    track('calculator_started');
+  }
   function next() {
     if (step < 3) { track('calculator_step_completed', { step }); setStep(step + 1); }
-    else { track('calculator_result_viewed', { monthly_opportunity: roundOpportunity(results.totalMonthlyOpportunity), annual_opportunity: roundOpportunity(results.annualOpportunity), has_service_data: true }); setShowResult(true); }
+    else { track('calculator_result_viewed'); setShowResult(true); }
   }
   function back() { if (showResult) setShowResult(false); else setStep(Math.max(1, step - 1)); }
   async function submitLead(event: FormEvent<HTMLFormElement>) {
@@ -36,17 +45,21 @@ export default function DealershipProfitCalculator() {
     const form = new FormData(event.currentTarget);
     const payload = { firstName: String(form.get('firstName') || '').trim(), lastName: String(form.get('lastName') || '').trim(), email: String(form.get('email') || '').trim(), dealershipName: String(form.get('dealershipName') || '').trim(), jobRole: String(form.get('jobRole') || '').trim(), phone: String(form.get('phone') || '').trim(), consentMarketing: form.get('consentMarketing') === 'on', website: String(form.get('website') || ''), inputs, results };
     try {
-      const response = await fetch('/api/leads/calculator', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const requestUrl = withUtmAttribution('/api/leads/calculator', window.location.search, getStoredFirstTouchUtm());
+      const response = await fetch(requestUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!response.ok) throw new Error('Unable to save your report.');
-      const data = await response.json();
+      const capturePayload: unknown = await response.json();
       setLeadStatus('sent');
-      track('calculator_lead_submitted', { lead_score: data.leadScore, monthly_opportunity: roundOpportunity(results.totalMonthlyOpportunity), job_role: payload.jobRole, rooftops: inputs.rooftops });
+      if (isConfirmedLeadCaptureResponse(capturePayload)) {
+        track('calculator_lead_submitted', { form_name: 'profit_recovery_calculator' });
+      }
     } catch (submissionError) {
+      track('calculator_lead_capture_failed');
       setLeadStatus('error'); setError(submissionError instanceof Error ? submissionError.message : 'Please try again.');
     }
   }
 
-  return <div className="profit-calculator" onFocus={() => track('calculator_started')}>
+  return <div className="profit-calculator" onFocus={trackStarted}>
     {!showResult ? <div className="calculator-flow">
       <div className="calculator-progress"><span>Step {step} of 3</span><div><i style={{ width: `${(step / 3) * 100}%` }}/></div></div>
       <div className="calculator-step-head"><div className="eyebrow">Dealership profit recovery</div><h2>{step === 1 ? 'Start with your dealership profile.' : step === 2 ? 'Where does inventory slow down?' : 'Add service follow-up opportunity.'}</h2><p>Use a typical month. Rough numbers are enough to create a useful estimate.</p></div>
@@ -60,5 +73,5 @@ export default function DealershipProfitCalculator() {
 }
 
 function Field({ label, help, children }: { label: string; help?: string; children: React.ReactNode }) { return <label className="calculator-field"><span>{label}</span>{children}{help && <small>{help}</small>}</label>; }
-function ResultView({ inputs, results, onBack, onSubmit, leadStatus, error }: { inputs: CalculatorInputs; results: ReturnType<typeof calculateProfitRecovery>; onBack: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; leadStatus: LeadStatus; error: string }) { return <div className="calculator-result"><button type="button" className="calculator-back" onClick={onBack}><ChevronLeft size={15}/> Edit estimates</button><div className="calculator-result-grid"><div><div className="eyebrow">Estimated opportunity</div><h2>{money(results.totalMonthlyOpportunity)}<small>/ month</small></h2><p className="calculator-result-lead">That is an estimated <strong>{money(results.annualOpportunity)}</strong> annual opportunity based on your inputs.</p><div className="calculator-breakdown"><Breakdown label="Recon and time-to-frontline" value={results.reconOpportunity} detail={`${inputs.averageDaysToFrontline} average days to frontline`}/><Breakdown label="Aging inventory" value={results.agingOpportunity} detail={`${inputs.vehiclesOverAgingTarget} vehicles over target`}/><Breakdown label="Service follow-up" value={results.serviceOpportunity} detail={`${inputs.declinedServiceOpportunities} declined opportunities`}/></div><details className="calculator-assumptions"><summary>How we calculated this</summary><p>We use conservative recovery factors: 1.5% of used-vehicle gross opportunity for recon, 2% of gross on aging units, and your selected service recovery rate. This is a directional estimate, not an accounting forecast.</p></details></div><div className="calculator-lead-card">{leadStatus === 'sent' ? <div className="calculator-success"><CheckCircle2 size={32}/><h3>Your report request is in.</h3><p>We’ll use your estimate to prepare a dealership operations review.</p><a className="primary-btn" href="/demo">Book a review <ArrowRight size={15}/></a></div> : <><div className="eyebrow">Get the detailed report</div><h3>See the actions behind this estimate.</h3><p>We’ll send your breakdown and three workflow recommendations.</p><form onSubmit={onSubmit}><div className="lead-form-row"><input name="firstName" placeholder="First name" autoComplete="given-name" required/><input name="lastName" placeholder="Last name" autoComplete="family-name" required/></div><input name="email" type="email" placeholder="Work email" autoComplete="email" required/><input name="dealershipName" placeholder="Dealership or group" autoComplete="organization" required/><select name="jobRole" defaultValue="" required><option value="" disabled>Your role</option><option>Dealer principal / owner</option><option>General manager</option><option>Used-car manager</option><option>Service director</option><option>Fixed-operations director</option><option>Recon manager</option><option>BDC / customer experience</option><option>Other dealership leader</option></select><input name="phone" placeholder="Phone (optional)" autoComplete="tel"/><label className="lead-consent"><input type="checkbox" name="consentMarketing" required/> I agree LOTIQ may use these details to send my report and follow up about the product.</label><label className="calculator-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label>{error && <p className="calculator-error" role="alert">{error}</p>}<button className="primary-btn" type="submit" disabled={leadStatus === 'sending'}>{leadStatus === 'sending' ? <><Loader2 size={15} className="spin"/> Sending report…</> : <>Send my dealership report <ArrowRight size={15}/></>}</button></form></>}</div></div></div> }
+function ResultView({ inputs, results, onBack, onSubmit, leadStatus, error }: { inputs: CalculatorInputs; results: ReturnType<typeof calculateProfitRecovery>; onBack: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; leadStatus: LeadStatus; error: string }) { return <div className="calculator-result"><button type="button" className="calculator-back" onClick={onBack}><ChevronLeft size={15}/> Edit estimates</button><div className="calculator-result-grid"><div><div className="eyebrow">Estimated opportunity</div><h2>{money(results.totalMonthlyOpportunity)}<small>/ month</small></h2><p className="calculator-result-lead">That is an estimated <strong>{money(results.annualOpportunity)}</strong> annual opportunity based on your inputs.</p><div className="calculator-breakdown"><Breakdown label="Recon and time-to-frontline" value={results.reconOpportunity} detail={`${inputs.averageDaysToFrontline} average days to frontline`}/><Breakdown label="Aging inventory" value={results.agingOpportunity} detail={`${inputs.vehiclesOverAgingTarget} vehicles over target`}/><Breakdown label="Service follow-up" value={results.serviceOpportunity} detail={`${inputs.declinedServiceOpportunities} declined opportunities`}/></div><details className="calculator-assumptions"><summary>How we calculated this</summary><p>We use conservative recovery factors: 1.5% of used-vehicle gross opportunity for recon, 2% of gross on aging units, and your selected service recovery rate. This is a directional estimate, not an accounting forecast.</p></details></div><div className="calculator-lead-card">{leadStatus === 'sent' ? <div className="calculator-success"><CheckCircle2 size={32}/><h3>Your report request is in.</h3><p>We’ll use your estimate to prepare a dealership operations review.</p><TrackedDemoLink className="primary-btn" location="calculator-success">Book a review <ArrowRight size={15}/></TrackedDemoLink></div> : <><div className="eyebrow">Get the detailed report</div><h3>See the actions behind this estimate.</h3><p>We’ll send your breakdown and three workflow recommendations.</p><form onSubmit={onSubmit}><div className="lead-form-row"><input name="firstName" placeholder="First name" autoComplete="given-name" required/><input name="lastName" placeholder="Last name" autoComplete="family-name" required/></div><input name="email" type="email" placeholder="Work email" autoComplete="email" required/><input name="dealershipName" placeholder="Dealership or group" autoComplete="organization" required/><select name="jobRole" defaultValue="" required><option value="" disabled>Your role</option><option>Dealer principal / owner</option><option>General manager</option><option>Used-car manager</option><option>Service director</option><option>Fixed-operations director</option><option>Recon manager</option><option>BDC / customer experience</option><option>Other dealership leader</option></select><input name="phone" placeholder="Phone (optional)" autoComplete="tel"/><label className="lead-consent"><input type="checkbox" name="consentMarketing" required/> I agree LOTIQ may use these details to send my report and follow up about the product.</label><label className="calculator-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label>{error && <p className="calculator-error" role="alert">{error}</p>}<button className="primary-btn" type="submit" disabled={leadStatus === 'sending'}>{leadStatus === 'sending' ? <><Loader2 size={15} className="spin"/> Sending report…</> : <>Send my dealership report <ArrowRight size={15}/></>}</button></form></>}</div></div></div> }
 function Breakdown({ label, value, detail }: { label: string; value: number; detail: string }) { return <div className="calculator-breakdown-item"><div><strong>{label}</strong><small>{detail}</small></div><b>{money(value)}</b></div>; }

@@ -15,7 +15,7 @@ export function pageMetadata(title: string, description: string, path: string, s
     title,
     description,
     alternates: { canonical: url, ...(social?.spanishPath ? { languages: { en: url, es: new URL(social.spanishPath, siteUrl).toString(), 'x-default': url } } : {}) },
-    openGraph: { type: social?.type || 'website', url, siteName, title: socialTitle, description: socialDescription, locale: 'en_US', images: [{ url: shareImageUrl, width: 1200, height: 630, alt: 'LOTIQ dealership operations field guides' }] },
+    openGraph: { type: social?.type || 'website', url, siteName, title: socialTitle, description: socialDescription, locale: 'en_US', images: [{ url: shareImageUrl, width: 1200, height: 630, alt: 'LOTIQ dealership operations intelligence' }] },
     twitter: { card: 'summary_large_image', title: socialTitle, description: socialDescription, images: [shareImageUrl] },
   };
 }
@@ -30,7 +30,7 @@ export function localizedPageMetadata(title: string, description: string, path: 
     title,
     description,
     alternates: { canonical: url, languages },
-    openGraph: { type: social?.type || 'website', url, siteName, title: social?.title || title, description: social?.description || description, locale: intlLocales[locale].replace('-', '_'), alternateLocale: ['en_US', 'es_US', 'fr_CA', 'pt_BR'].filter(item => item !== intlLocales[locale].replace('-', '_')), images: [{ url: shareImageUrl, width: 1200, height: 630, alt: 'LOTIQ dealership operations field guides' }] },
+    openGraph: { type: social?.type || 'website', url, siteName, title: social?.title || title, description: social?.description || description, locale: intlLocales[locale].replace('-', '_'), alternateLocale: ['en_US', 'es_US', 'fr_CA', 'pt_BR'].filter(item => item !== intlLocales[locale].replace('-', '_')), images: [{ url: shareImageUrl, width: 1200, height: 630, alt: 'LOTIQ dealership operations intelligence' }] },
     twitter: { card: 'summary_large_image', title: social?.title || title, description: social?.description || description, images: [shareImageUrl] },
   };
 }

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test:dashboard-priorities": "node --experimental-strip-types --test tests/dashboard-priorities.test.mjs",
-    "test:demo-request": "node --experimental-strip-types --test tests/demo-request.test.mjs"
+    "test:demo-request": "node --experimental-strip-types --test tests/demo-request.test.mjs",
+    "test:utm": "node --experimental-strip-types --test tests/utm.test.mjs",
+    "test:lead-capture": "node --experimental-strip-types --test tests/lead-capture.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -16,7 +18,7 @@
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
     "lucide-react": "^0.468.0",
-    "next": "14.2.5",
+    "next": "15.5.29",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "recharts": "^2.12.7",
@@ -25,7 +27,10 @@
   },
   "devDependencies": {
     "autoprefixer": "10.4.19",
-    "postcss": "8.4.39",
+    "postcss": "8.5.35",
     "tailwindcss": "3.4.7"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
   }
 }

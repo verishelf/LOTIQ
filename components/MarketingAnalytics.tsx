@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
+import { captureFirstTouchUtm } from '../lib/utm';
 
 type TrackingWindow = Window & { dataLayer?: Record<string, unknown>[] };
 
 export default function MarketingAnalytics() {
   useEffect(() => {
+    captureFirstTouchUtm(window.location.search);
     const handleClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-track-event]') : null;
       const eventName = target?.dataset.trackEvent;

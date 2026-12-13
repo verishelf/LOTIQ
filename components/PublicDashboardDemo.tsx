@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import TrackedDemoLink from './TrackedDemoLink';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -74,7 +75,7 @@ export default function PublicDashboardDemo() {
         </nav>
         <div className="public-demo-sidebar-bottom">
           <p>Illustrative data only. No dealership systems are connected.</p>
-          <Link href="/demo" className="public-demo-sidebar-cta">Request a personal walkthrough <ArrowRight size={14} /></Link>
+          <TrackedDemoLink location="sample-dashboard-sidebar" className="public-demo-sidebar-cta">Request a personal walkthrough <ArrowRight size={14} /></TrackedDemoLink>
         </div>
       </aside>
 
@@ -89,7 +90,7 @@ export default function PublicDashboardDemo() {
         </header>
 
         <div className="public-demo-content">
-          {leadCaptureNotice && <div className="public-demo-lead-notice" role="status"><strong>The sample dashboard is ready.</strong> We couldn’t confirm that your walkthrough request was saved. You can still explore, or <Link href="/demo">return to the form</Link>.</div>}
+          {leadCaptureNotice && <div className="public-demo-lead-notice" role="status"><strong>The sample dashboard is ready.</strong> We couldn’t confirm that your walkthrough request was saved. You can still explore, or <TrackedDemoLink location="sample-dashboard-recovery" className="">return to the form</TrackedDemoLink>.</div>}
           <div className="public-demo-notice" role="note">
             <Sparkles size={16} />
             <span><strong>Illustrative dashboard demo.</strong> All figures and records are fictional examples—not live dealership data.</span>
@@ -113,7 +114,7 @@ export default function PublicDashboardDemo() {
 
           <footer className="public-demo-footer">
             <span>Sample workspace · no sign-in or dealership connection</span>
-            <Link href="/demo">Request a personal walkthrough <ArrowUpRight size={13} /></Link>
+            <TrackedDemoLink location="sample-dashboard-footer" className="">Request a personal walkthrough <ArrowUpRight size={13} /></TrackedDemoLink>
           </footer>
         </div>
       </div>

@@ -81,6 +81,16 @@ Example paid-search UTM: `utm_source=google&utm_medium=cpc&utm_campaign=dealer_r
 
 Review weekly: sessions by source, demo requests, qualified dealership roles, response time, and booked conversations. Exclude internal tests. Judge paid spend on cost per qualified conversation only after enough conversions exist; with a small sample, report counts and uncertainty rather than confident ROI.
 
+## Ready-to-use tagged link drafts (not launched)
+
+These URLs use non-identifying campaign slugs and the first-party domain. Confirm the destination, audience, copy, owner approval, measurement, and launch gates before using them. They are prepared for implementation only; no ads, posts, or outreach have been launched.
+
+- Paid-search draft to the recon-delay checklist: <https://www.lotiq.shop/resources/dealership-recon-delay-checklist?utm_source=google&utm_medium=cpc&utm_campaign=dealer_recon_us&utm_content=checklist_exact_a>
+- LinkedIn organic post draft to the same guide: <https://www.lotiq.shop/resources/dealership-recon-delay-checklist?utm_source=linkedin&utm_medium=organic&utm_campaign=dealer_recon_us&utm_content=checklist_post_a>
+- Permission-based email walkthrough draft: <https://www.lotiq.shop/demo?utm_source=email&utm_medium=email&utm_campaign=dealer_recon_us&utm_content=operator_followup_a>
+
+See [`measurement-setup.md`](measurement-setup.md) for the GTM/GA4 event map, testing steps, first-touch attribution behavior, and key-event definitions. Do not put personal or confidential data in a UTM value.
+
 ## Launch gates
 
 Paid search is preparation only until the owner approves the exact spending cap, geography, and start date. Public social posting, direct outreach, and partner emails are drafts only until the exact copy, audience/recipient, and timing are approved. Apply the migration and assign a lead responder before relying on the form.

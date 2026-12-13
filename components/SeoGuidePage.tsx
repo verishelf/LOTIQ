@@ -103,7 +103,9 @@ export default function SeoGuidePage({ eyebrow, title, description, slug, sectio
           <section className="seo-guide-related">
             <h2>Explore LOTIQ</h2>
             <p>See how the operating layer fits the rest of your dealership workflow.</p>
-            <div>{related.map(link => <Link href={link.href} key={link.href}>{link.label} →</Link>)}</div>
+            <div>{related.map(link => link.href === '/demo'
+              ? <TrackedDemoLink className="" key={link.href} location={`${slug}-related`}>{link.label} →</TrackedDemoLink>
+              : <Link href={link.href} key={link.href}>{link.label} →</Link>)}</div>
           </section>
         </div>
       </div>

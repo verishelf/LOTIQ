@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, BarChart3, CheckCircle2, CircleDollarSign, GitBranch, MessageSquareText, Sparkles, Wrench } from 'lucide-react';
 import LandingNav from './LandingNav';
 import SiteFooter from './SiteFooter';
+import TrackedDemoLink from './TrackedDemoLink';
 
 const icons: Record<string, React.ReactNode> = {
   sparkles: <Sparkles />,
@@ -41,9 +42,9 @@ export default function MarketingPage({ eyebrow, title, description, type, featu
           <h1>{title}</h1>
           <p>{description}</p>
           <div className="hero-ctas">
-            <Link className="primary-btn" href="/demo" data-track-event="demo_cta_click" data-track-location="solution-hero">
+            <TrackedDemoLink className="primary-btn" location="solution-hero">
               Request a walkthrough <ArrowRight size={15} style={{ verticalAlign: 'middle', marginLeft: 6 }} />
-            </Link>
+            </TrackedDemoLink>
             <Link className="secondary-btn" href="/#how">See how it works</Link>
           </div>
         </div>
@@ -97,9 +98,9 @@ export default function MarketingPage({ eyebrow, title, description, type, featu
     <section className="marketing-cta">
       <div className="container">
         <div><div className="eyebrow">See the difference</div><h2>Move from “what happened?” to “what do we do next?”</h2></div>
-        <Link className="primary-btn" href="/demo" data-track-event="demo_cta_click" data-track-location="solution-footer">
+        <TrackedDemoLink className="primary-btn" location="solution-footer">
           Request a tailored walkthrough <ArrowRight size={15} style={{ verticalAlign: 'middle', marginLeft: 6 }} />
-        </Link>
+        </TrackedDemoLink>
       </div>
     </section>
     <SiteFooter />

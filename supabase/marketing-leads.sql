@@ -17,6 +17,37 @@ create table if not exists public.marketing_leads (
   created_at timestamptz not null default now()
 );
 
+-- Keep standard UTM values aligned with lib/utm.ts even for direct table inserts.
+-- NOT VALID avoids scanning legacy rows, while enforcing the rule for new inserts/updates.
+do $$
+declare
+  item text;
+  constraint_name text;
+begin
+  foreach item in array array['source', 'medium', 'campaign', 'term', 'content'] loop
+    constraint_name := 'marketing_leads_utm_' || item || '_slug_check';
+    if not exists (
+      select 1
+      from pg_constraint
+      where conrelid = 'public.marketing_leads'::regclass
+        and conname = constraint_name
+    ) then
+      execute format(
+        'alter table public.marketing_leads add constraint %I check (%I is null or (%I ~ %L and length(regexp_replace(%I, %L, %L, %L)) < 7)) not valid',
+        constraint_name,
+        'utm_' || item,
+        'utm_' || item,
+        '^[A-Za-z][A-Za-z0-9._-]{0,99}$',
+        'utm_' || item,
+        '[^0-9]',
+        '',
+        'g'
+      );
+    end if;
+  end loop;
+end;
+$$;
+
 alter table public.marketing_leads enable row level security;
 revoke all on table public.marketing_leads from anon, authenticated;
 grant insert on table public.marketing_leads to anon, authenticated;

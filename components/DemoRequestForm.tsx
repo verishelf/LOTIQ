@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { getDemoDashboardDestination } from '../lib/demo-request';
-import { sanitizeUtmValue } from '../lib/utm';
+import { getStoredFirstTouchUtm, getUtmAttribution } from '../lib/utm';
 
 type Result = 'idle' | 'sending' | 'sent';
 type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
@@ -28,7 +28,7 @@ export default function DemoRequestForm() {
     }
 
     setResult('sending');
-    const params = new URLSearchParams(window.location.search);
+    const attribution = getUtmAttribution(window.location.search, getStoredFirstTouchUtm());
     const value = (name: string) => String(data.get(name) || '').trim();
     let leadSaved = false;
 
@@ -44,11 +44,11 @@ export default function DemoRequestForm() {
             focus_area: value('focus_area'),
             landing_path: window.location.pathname,
             consent_given: data.get('consent_given') === 'on',
-            utm_source: sanitizeUtmValue(params.get('utm_source')),
-            utm_medium: sanitizeUtmValue(params.get('utm_medium')),
-            utm_campaign: sanitizeUtmValue(params.get('utm_campaign')),
-            utm_term: sanitizeUtmValue(params.get('utm_term')),
-            utm_content: sanitizeUtmValue(params.get('utm_content')),
+            utm_source: attribution.utm_source || null,
+            utm_medium: attribution.utm_medium || null,
+            utm_campaign: attribution.utm_campaign || null,
+            utm_term: attribution.utm_term || null,
+            utm_content: attribution.utm_content || null,
           }).then(({ error }) => error ? 'failed' as const : 'saved' as const),
           new Promise<'timeout'>((resolve) => {
             timeoutId = window.setTimeout(() => resolve('timeout'), 2500);
@@ -64,6 +64,8 @@ export default function DemoRequestForm() {
 
     if (leadSaved) {
       (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_submitted', form_name: 'dealership_demo_request' });
+    } else {
+      (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_capture_failed', form_name: 'dealership_demo_request' });
     }
     form.reset();
     setResult('sent');
@@ -81,7 +83,7 @@ export default function DemoRequestForm() {
     </div>
     <label className="demo-consent"><input type="checkbox" name="consent_given" required /> I agree LOTIQ may use these details to respond to this walkthrough request. This is not a newsletter signup.</label>
     <p className="demo-form-privacy">Please don’t submit customer names, VINs, or other confidential dealership data.</p>
-    <button className="primary-btn demo-form-submit" type="submit" disabled={result === 'sending'}>{result === 'sending' ? 'Opening dashboard…' : 'Submit and view dashboard demo'}</button>
+    <button className="primary-btn demo-form-submit" type="submit" disabled={result === 'sending'}>{result === 'sending' ? 'Saving request…' : 'Request walkthrough & view sample'}</button>
     <p className="demo-form-skip">Prefer to explore first? <Link href="/demo/dashboard">Open the sample dashboard without submitting.</Link></p>
     {result === 'sent' && <p className="demo-form-success" role="status">Opening the sample dashboard…</p>}
   </form>;

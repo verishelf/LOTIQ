@@ -5,11 +5,10 @@ import MarketingAnalytics from '../components/MarketingAnalytics';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'LOTIQ — Dealership Operations Intelligence', template: '%s | LOTIQ' },
+  title: { default: 'LOTIQ — Dealership Operations Intelligence', template: '%s' },
   description: defaultDescription,
   applicationName: siteName,
-  alternates: { canonical: siteUrl },
-  openGraph: { type: 'website', siteName, url: siteUrl, title: 'LOTIQ — Dealership Operations Intelligence', description: defaultDescription, locale: 'en_US', images: [{ url: shareImageUrl, width: 1200, height: 630, alt: 'LOTIQ dealership operations field guides' }] },
+  openGraph: { type: 'website', siteName, title: 'LOTIQ — Dealership Operations Intelligence', description: defaultDescription, locale: 'en_US', images: [{ url: shareImageUrl, width: 1200, height: 630, alt: 'LOTIQ dealership operations intelligence' }] },
   twitter: { card: 'summary_large_image', title: 'LOTIQ — Dealership Operations Intelligence', description: defaultDescription, images: [shareImageUrl] },
   robots: { index: true, follow: true },
 };
