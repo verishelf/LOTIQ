@@ -1,55 +1,73 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
+import { getDemoDashboardDestination } from '../lib/demo-request';
 import { sanitizeUtmValue } from '../lib/utm';
 
-type Result = 'idle' | 'sending' | 'sent' | 'error';
+type Result = 'idle' | 'sending' | 'sent';
 type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
 
 export default function DemoRequestForm() {
   const router = useRouter();
   const [result, setResult] = useState<Result>('idle');
-  const [errorText, setErrorText] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (result === 'sending') return;
+
     const form = event.currentTarget;
     const data = new FormData(form);
-    // Quietly accept the honeypot so basic bots do not learn the trap.
-    if (String(data.get('website') || '').trim()) { setResult('sent'); return; }
-    if (!supabase) { setErrorText('The request form is temporarily unavailable. Please try again shortly.'); setResult('error'); return; }
-
-    setResult('sending');
-    setErrorText('');
-    const params = new URLSearchParams(window.location.search);
-    const value = (name: string) => String(data.get(name) || '').trim();
-    const { error } = await supabase.from('marketing_leads').insert({
-      full_name: value('full_name'),
-      business_email: value('business_email'),
-      dealership_name: value('dealership_name'),
-      role: value('role'),
-      focus_area: value('focus_area'),
-      landing_path: window.location.pathname,
-      consent_given: data.get('consent_given') === 'on',
-      utm_source: sanitizeUtmValue(params.get('utm_source')),
-      utm_medium: sanitizeUtmValue(params.get('utm_medium')),
-      utm_campaign: sanitizeUtmValue(params.get('utm_campaign')),
-      utm_term: sanitizeUtmValue(params.get('utm_term')),
-      utm_content: sanitizeUtmValue(params.get('utm_content')),
-    });
-
-    if (error) {
-      setErrorText('We could not send that request just now. Please try again in a moment.');
-      setResult('error');
+    // Keep the honeypot quiet, but never trap a human on the form page.
+    if (String(data.get('website') || '').trim()) {
+      form.reset();
+      router.push(getDemoDashboardDestination(false));
       return;
     }
-    (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_submitted', form_name: 'dealership_demo_request' });
+
+    setResult('sending');
+    const params = new URLSearchParams(window.location.search);
+    const value = (name: string) => String(data.get(name) || '').trim();
+    let leadSaved = false;
+
+    if (supabase) {
+      let timeoutId: number | undefined;
+      try {
+        const captureResult = await Promise.race([
+          supabase.from('marketing_leads').insert({
+            full_name: value('full_name'),
+            business_email: value('business_email'),
+            dealership_name: value('dealership_name'),
+            role: value('role'),
+            focus_area: value('focus_area'),
+            landing_path: window.location.pathname,
+            consent_given: data.get('consent_given') === 'on',
+            utm_source: sanitizeUtmValue(params.get('utm_source')),
+            utm_medium: sanitizeUtmValue(params.get('utm_medium')),
+            utm_campaign: sanitizeUtmValue(params.get('utm_campaign')),
+            utm_term: sanitizeUtmValue(params.get('utm_term')),
+            utm_content: sanitizeUtmValue(params.get('utm_content')),
+          }).then(({ error }) => error ? 'failed' as const : 'saved' as const),
+          new Promise<'timeout'>((resolve) => {
+            timeoutId = window.setTimeout(() => resolve('timeout'), 2500);
+          }),
+        ]);
+        leadSaved = captureResult === 'saved';
+      } catch {
+        // Lead capture is best-effort; it must not gate the public sample dashboard.
+      } finally {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      }
+    }
+
+    if (leadSaved) {
+      (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_submitted', form_name: 'dealership_demo_request' });
+    }
     form.reset();
     setResult('sent');
-    router.push('/demo/dashboard');
+    router.push(getDemoDashboardDestination(leadSaved));
   }
 
   return <form className="demo-request-form" onSubmit={submit}>
@@ -63,8 +81,8 @@ export default function DemoRequestForm() {
     </div>
     <label className="demo-consent"><input type="checkbox" name="consent_given" required /> I agree LOTIQ may use these details to respond to this walkthrough request. This is not a newsletter signup.</label>
     <p className="demo-form-privacy">Please don’t submit customer names, VINs, or other confidential dealership data.</p>
-    <button className="primary-btn demo-form-submit" type="submit" disabled={result === 'sending'}>{result === 'sending' ? 'Sending request…' : 'Submit and view dashboard demo'}</button>
-    {result === 'sent' && <p className="demo-form-success" role="status">Your request is received. Opening the sample dashboard…</p>}
-    {result === 'error' && <p className="demo-form-error" role="alert">{errorText}</p>}
+    <button className="primary-btn demo-form-submit" type="submit" disabled={result === 'sending'}>{result === 'sending' ? 'Opening dashboard…' : 'Submit and view dashboard demo'}</button>
+    <p className="demo-form-skip">Prefer to explore first? <Link href="/demo/dashboard">Open the sample dashboard without submitting.</Link></p>
+    {result === 'sent' && <p className="demo-form-success" role="status">Opening the sample dashboard…</p>}
   </form>;
 }

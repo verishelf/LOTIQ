@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -44,6 +44,11 @@ const pipeline = [
 
 export default function PublicDashboardDemo() {
   const [active, setActive] = useState<View>('Overview');
+  const [leadCaptureNotice, setLeadCaptureNotice] = useState(false);
+
+  useEffect(() => {
+    setLeadCaptureNotice(new URLSearchParams(window.location.search).get('lead_capture') === 'unavailable');
+  }, []);
 
   return (
     <main className="public-demo-shell">
@@ -84,6 +89,7 @@ export default function PublicDashboardDemo() {
         </header>
 
         <div className="public-demo-content">
+          {leadCaptureNotice && <div className="public-demo-lead-notice" role="status"><strong>The sample dashboard is ready.</strong> We couldn’t confirm that your walkthrough request was saved. You can still explore, or <Link href="/demo">return to the form</Link>.</div>}
           <div className="public-demo-notice" role="note">
             <Sparkles size={16} />
             <span><strong>Illustrative dashboard demo.</strong> All figures and records are fictional examples—not live dealership data.</span>
