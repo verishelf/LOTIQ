@@ -10,6 +10,7 @@ import { WorkspaceProvider, useWorkspace } from './WorkspaceData';
 import { InventoryForm, ActionForm, ServiceOpportunityForm } from './DataEntryForms';
 import CrudControls from './CrudControls';
 import OperationsCommandCenter from './OperationsCommandCenter';
+import DashboardPriorityQueue from './DashboardPriorityQueue';
 import { DashboardLocaleProvider, useDashboardLocale } from './DashboardI18n';
 const iconMap:Record<string,any>={LayoutDashboard:Icons.LayoutDashboard,Sparkles:Icons.Sparkles,CarFront:Icons.CarFront,Wrench:Icons.Wrench,HeartHandshake:Icons.HeartHandshake,GitBranch:Icons.GitBranch,CircleCheck:Icons.CircleCheck,ChartNoAxesCombined:Icons.ChartNoAxesCombined};
 export default function DashboardShell({children}:{children:React.ReactNode}){return <DashboardLocaleProvider><DashboardFrame>{children}</DashboardFrame></DashboardLocaleProvider>}
@@ -34,6 +35,7 @@ export function Overview(){
         <Kpi label="Average inventory days" value={averageDays==='—'?'—':`${averageDays} days`} change="Calculated from connected records"/>
         <Kpi label="Open actions" value={String(openActions)} change={actions.length?`${actions.length} total action records`:'Create actions to see priorities'} bad={!actions.length}/>
       </div>
+      <DashboardPriorityQueue />
       <div className="dashboard-grid">
         <div className="card"><div className="card-head"><h3>Inventory aging</h3><span>{inventory.length} connected units</span></div>{inventory.length?<div className="chart">{inventory.slice(0,10).map(row=><div className="chart-col" key={row.id}><div className="chart-bars"><i className={Number(row.days)>60?'hot':''} style={{height:`${Math.max(8,Math.min(100,Number(row.days||0)*1.4))}%`}}/></div><small>{row.stock}</small></div>)}</div>:<DataState text="No inventory has been connected yet."/>}</div>
         <div className="briefing"><div className="card-head"><h3><Icons.Sparkles className="spark" size={15} style={{verticalAlign:'middle',marginRight:7}}/> Workspace briefing</h3><span style={{color:'#8ba0b2'}}>Live data</span></div><p>{inventory.length?`Your oldest connected unit is ${inventory[0].vehicle}, at ${inventory[0].days} days in inventory.`:'Once your dealership records are connected, LOTIQ will surface the highest-impact move here.'}</p><div className="brief-line">Next best action <span style={{float:'right',color:'#83aaff'}}>{actions[0]?.title||'Waiting for connected data'}</span></div></div>
