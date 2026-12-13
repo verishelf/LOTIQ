@@ -356,3 +356,22 @@ main>.landing-nav-shell+.marketing-hero{padding-top:148px}
 .section-motion{width:100%}
 @media(max-width:560px){.scroll-motion.motion-ready{transform:translate3d(0,16px,0)}.scroll-motion.motion-ready.is-visible{transform:none}}
 @media(prefers-reduced-motion:reduce){.scroll-motion,.scroll-motion.motion-ready,.scroll-motion.motion-ready.is-visible{opacity:1!important;transform:none!important;transition:none!important}.hero-video{animation:none}}
+
+/* Homepage FAQ dropdowns */
+.home-faq{background:linear-gradient(180deg,#f3f6f9 0%,#f8fafc 100%)}
+.home-faq-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,7vw,88px);align-items:start}
+.home-faq .section-heading{max-width:470px}
+.home-faq .section-heading .secondary-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:18px}
+.home-faq-list{display:grid;gap:11px}
+.home-faq-list details{overflow:hidden;border:1px solid #e2e8ee;border-radius:11px;background:#fff;transition:border-color .2s ease,box-shadow .2s ease}
+.home-faq-list details:hover{border-color:#bfd0e6;box-shadow:0 7px 20px #1322320b}
+.home-faq-list details[open]{border-color:#b7cdf3;box-shadow:0 10px 26px #1d5eff12}
+.home-faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 21px;list-style:none;cursor:pointer;color:var(--ink);font-size:14px;font-weight:700;line-height:1.45}
+.home-faq-list summary::-webkit-details-marker{display:none}
+.home-faq-list summary::marker{content:''}
+.home-faq-list summary:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:9px}
+.home-faq-list summary svg{width:18px;height:18px;flex:none;color:#748294;transition:transform .2s ease,color .2s ease}
+.home-faq-list details[open] summary svg{transform:rotate(180deg);color:var(--blue)}
+.home-faq-list details p{margin:0;padding:0 21px 20px;color:#687786;font-size:13px;line-height:1.7}
+@media(max-width:900px){.home-faq-grid{grid-template-columns:1fr;gap:30px}.home-faq .section-heading{max-width:680px}}
+@media(max-width:560px){.home-faq{padding:64px 0}.home-faq-grid{gap:22px}.home-faq .section-heading h2{font-size:31px}.home-faq .section-heading p{font-size:14px}.home-faq .section-heading .secondary-btn{width:100%;text-align:center}.home-faq-list{gap:9px}.home-faq-list summary{padding:16px;font-size:13px}.home-faq-list summary svg{width:17px;height:17px}.home-faq-list details p{padding:0 16px 17px;font-size:12px}}
