@@ -11,7 +11,7 @@ import TrackedDemoLink from '../components/TrackedDemoLink';
 
 export const metadata: Metadata = pageMetadata(
   'Dealership Operations Software & Intelligence | LOTIQ',
-  'Bring inventory, recon, and service follow-up signals into one dealership operating view, with clear owners and practical next steps.',
+  'Dealership operations software that unites inventory, recon, and service follow-up so teams can spot bottlenecks, assign owners, and act sooner.',
   '/',
 );
 

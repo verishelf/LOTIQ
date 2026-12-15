@@ -4,12 +4,12 @@ import SeoGuidePage from '../../../components/SeoGuidePage';
 
 export const metadata: Metadata = pageMetadata(
   'Dealership Operations Software for Dealers | LOTIQ',
-  'Dealership operations software that connects inventory, recon, service drive, workflow, and manager accountability in one operating picture.',
+  'Explore dealership operations software that connects inventory, recon, service drive, and accountable work in one view, without replacing your DMS or CRM.',
   '/resources/dealership-operations-software',
   {
     type: 'article',
     title: 'A clearer operating picture for dealership teams | LOTIQ',
-    description: 'See how dealership operations software connects inventory, recon, service drive, and accountable actions without replacing the systems your team already uses.',
+    description: 'Explore dealership operations software that connects inventory, recon, service drive, and accountable work in one view, without replacing your DMS or CRM.',
     spanishPath: '/es/recursos/software-operaciones-concesionarios',
   },
 );
