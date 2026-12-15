@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { authorizeDashboardRequest } from '../../../../lib/integrations/server-auth';
 import { CDK_PROVIDER } from '../../../../lib/integrations/cdk-sync';
 import { fortellisCredentialsConfigured, FortellisError, searchFortellisLeads } from '../../../../lib/integrations/fortellis';
+import { canManageIntegration } from '../../../../lib/integrations/access-policy';
 
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
   const auth = await authorizeDashboardRequest(request);
   if (!auth.ok) return auth.response;
-  const { admin, dealershipId } = auth.context;
+  const { admin, dealershipId, role } = auth.context;
 
   const { data: connection, error } = await admin
     .from('integration_connections')
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     credentialsConfigured: fortellisCredentialsConfigured(),
     automationSecretConfigured: Boolean(process.env.CRON_SECRET?.trim()),
+    canManage: canManageIntegration(role),
     connection: connection || null,
     latestRun: latestRun || null,
   });

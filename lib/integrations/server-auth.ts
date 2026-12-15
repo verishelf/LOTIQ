@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { supabasePublishableKey, supabaseUrl } from '../supabase';
+import { canManageIntegration, hasIntegrationBillingAccess } from './access-policy';
 
 type DashboardContext = {
   admin: SupabaseClient;
@@ -43,7 +44,7 @@ export async function authorizeDashboardRequest(request: Request, managerOnly = 
   }
   const { data: profile, error: profileError } = await admin
     .from('profiles')
-    .select('dealership_id,role')
+    .select('dealership_id,role,dealerships(billing_status)')
     .eq('id', authData.user.id)
     .maybeSingle();
   if (profileError) {
@@ -53,8 +54,13 @@ export async function authorizeDashboardRequest(request: Request, managerOnly = 
     return { ok: false, response: NextResponse.json({ error: 'Your account is not linked to a dealership workspace.' }, { status: 403 }) };
   }
 
+  const dealership = Array.isArray(profile.dealerships) ? profile.dealerships[0] : profile.dealerships;
+  if (!hasIntegrationBillingAccess(dealership?.billing_status, authData.user.email)) {
+    return { ok: false, response: NextResponse.json({ error: 'An active LOTIQ subscription is required to use dashboard integrations.' }, { status: 402 }) };
+  }
+
   const role = String(profile.role || '').toLowerCase();
-  if (managerOnly && !['owner', 'admin', 'manager'].includes(role)) {
+  if (managerOnly && !canManageIntegration(role)) {
     return { ok: false, response: NextResponse.json({ error: 'Only dealership owners, admins, or managers can manage CRM connections.' }, { status: 403 }) };
   }
 

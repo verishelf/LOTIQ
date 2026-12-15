@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { Activity, ArrowRight, BrainCircuit, Check, CircleHelp, Cloud, Database, ExternalLink, LockKeyhole, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 import { useDashboardLocale } from './DashboardI18n';
 import { supabase } from '../lib/supabase';
+import { getConnectorDisplayState } from '../lib/integrations/connection-state';
 
 type Connection = {
   status: 'connected' | 'disconnected' | 'error';
@@ -24,6 +26,7 @@ type SyncRun = {
 type ConnectorState = {
   credentialsConfigured: boolean;
   automationSecretConfigured: boolean;
+  canManage: boolean;
   connection: Connection | null;
   latestRun: SyncRun | null;
 };
@@ -41,8 +44,21 @@ export default function IntegrationsPage() {
   const [state, setState] = useState<ConnectorState | null>(null);
   const [subscriptionId, setSubscriptionId] = useState('');
   const [busy, setBusy] = useState<'load' | 'connect' | 'sync' | 'disconnect' | null>('load');
+  const [statusLoadError, setStatusLoadError] = useState('');
   const [message, setMessage] = useState('');
-  const connected = state?.connection?.status === 'connected';
+  const [messageKind, setMessageKind] = useState<'success' | 'error'>('success');
+  const canManage = Boolean(state?.canManage) && !statusLoadError;
+  const syncError = state?.connection?.last_error || (state?.latestRun?.status === 'failed' ? state.latestRun.error_message : null);
+  const syncNeedsAttention = Boolean(syncError || state?.latestRun?.status === 'failed');
+  const displayState = getConnectorDisplayState({
+    loading: busy === 'load' && !state,
+    unavailable: Boolean(statusLoadError),
+    connectionStatus: state?.connection?.status,
+    syncFailed: syncNeedsAttention,
+  });
+  const connected = displayState === 'connected' || displayState === 'sync-issue';
+  const statusUnknown = displayState === 'loading' || displayState === 'unavailable';
+  const connection = state?.connection ?? null;
 
   const callApi = useCallback(async (path: string, method = 'GET', body?: Record<string, string>) => {
     if (!supabase) throw new Error('Supabase is not configured for this workspace.');
@@ -63,11 +79,12 @@ export default function IntegrationsPage() {
 
   const reload = useCallback(async () => {
     setBusy('load');
+    setStatusLoadError('');
     try {
       const result = await callApi('/api/integrations/cdk');
       setState(result as ConnectorState);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not load connector status.');
+      setStatusLoadError(error instanceof Error ? error.message : 'Could not load connector status.');
     } finally {
       setBusy(current => current === 'load' ? null : current);
     }
@@ -75,7 +92,7 @@ export default function IntegrationsPage() {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  async function connect(event: React.FormEvent<HTMLFormElement>) {
+  async function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy('connect');
     setMessage('');
@@ -83,9 +100,11 @@ export default function IntegrationsPage() {
       await callApi('/api/integrations/cdk', 'POST', { subscriptionId });
       setSubscriptionId('');
       setMessage('Fortellis verified the subscription and LOTIQ saved the connection.');
+      setMessageKind('success');
       await reload();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not connect to CDK CRM.');
+      setMessageKind('error');
     } finally {
       setBusy(null);
     }
@@ -97,9 +116,11 @@ export default function IntegrationsPage() {
     try {
       const result = await callApi('/api/integrations/cdk/sync', 'POST');
       setMessage(`Sync completed. ${Number(result.recordsProcessed || 0)} lead events processed.`);
+      setMessageKind('success');
       await reload();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'CDK CRM sync failed.');
+      setMessageKind('error');
       await reload();
     } finally {
       setBusy(null);
@@ -112,18 +133,36 @@ export default function IntegrationsPage() {
     try {
       await callApi('/api/integrations/cdk', 'DELETE');
       setMessage('CDK CRM has been disconnected.');
+      setMessageKind('success');
       await reload();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not disconnect CDK CRM.');
+      setMessageKind('error');
     } finally {
       setBusy(null);
     }
   }
 
-  const lastSynced = state?.connection?.last_successful_sync_at
-    ? new Date(state.connection.last_successful_sync_at).toLocaleString()
-    : 'Never';
-  const latestRun = state?.latestRun;
+  const lastSuccessfulSync = connection?.last_successful_sync_at;
+  const lastSynced = statusUnknown
+    ? (statusLoadError ? 'Unavailable' : 'Loading…')
+      : lastSuccessfulSync
+      ? new Date(lastSuccessfulSync).toLocaleString()
+      : 'Never';
+  const latestRun = statusUnknown ? null : state?.latestRun;
+  const statusLabel = {
+    loading: 'Loading status…',
+    unavailable: 'Status unavailable',
+    connected: t('Connected'),
+    'sync-issue': 'Connected · Sync issue',
+    'needs-attention': 'Needs attention',
+    disconnected: 'Not connected',
+  }[displayState];
+  const statusClass = displayState === 'connected'
+    ? 'connected'
+    : statusUnknown || displayState === 'sync-issue' || displayState === 'needs-attention'
+      ? 'soon'
+      : '';
 
   return (
     <div className="integrations-page">
@@ -138,7 +177,7 @@ export default function IntegrationsPage() {
             <span><Activity size={14} /> {t('Full audit trail')}</span>
           </div>
         </div>
-        <div className="coverage-ring"><strong>{connected ? '1/1' : '0/1'}</strong><span>live connector</span></div>
+        <div className="coverage-ring"><strong>{statusUnknown ? '—/1' : connected ? '1/1' : '0/1'}</strong><span>live connector</span></div>
       </div>
 
       <div className="integration-toolbar">
@@ -149,9 +188,7 @@ export default function IntegrationsPage() {
         <section className={`integration-card ${connected ? 'connected' : ''}`}>
           <div className="integration-card-top">
             <div className="integration-icon" style={{ background: '#2b6df314', color: '#2b6df3' }}><Database size={18} /></div>
-            <span className={`integration-status ${connected ? 'connected' : state?.connection?.status === 'error' ? 'soon' : ''}`}>
-              <i /> {connected ? t('Connected') : state?.connection?.status === 'error' ? 'Needs attention' : 'Not connected'}
-            </span>
+            <span className={`integration-status ${statusClass}`}><i /> {statusLabel}</span>
           </div>
           <div className="integration-card-title">
             <div><span className="integration-category">CRM · FORTELLIS</span><h4>CDK CRM</h4></div>
@@ -162,21 +199,24 @@ export default function IntegrationsPage() {
 
           <div className="sync-line">
             <span><Activity size={13} /> Last successful sync: {lastSynced}</span>
-            <b>{state?.connection ? `${state.connection.last_sync_record_count || 0} events` : 'No sync yet'}</b>
+            <b>{statusUnknown ? 'Unavailable' : connection ? `${connection.last_sync_record_count || 0} events` : 'No sync yet'}</b>
           </div>
           {latestRun && <div className="sync-line muted"><span>Latest run: {latestRun.status}</span><b>{latestRun.records_processed} processed</b></div>}
-          {state?.connection?.last_error && <p className="integration-error" role="alert">{state.connection.last_error}</p>}
+          {syncError && !statusLoadError && <p className="integration-error" role="alert">{syncError}</p>}
+          {statusLoadError && <div className="integration-error" role="alert"><span>{statusLoadError}</span> <button type="button" className="link-btn integration-retry" onClick={() => void reload()} disabled={busy !== null}>Retry status</button></div>}
 
-          {!state?.credentialsConfigured && <p className="integration-setup-note">Fortellis app credentials are not configured on the server yet. Add FORTELLIS_API_KEY and FORTELLIS_API_SECRET in Vercel before connecting.</p>}
+          {state && !statusLoadError && !state.credentialsConfigured && <p className="integration-setup-note">Fortellis app credentials are not configured on the server yet. Add FORTELLIS_API_KEY and FORTELLIS_API_SECRET in Vercel before connecting.</p>}
 
-          {connected ? (
+          {state && !statusLoadError && !canManage ? (
+            <p className="integration-setup-note">Read-only connection status. Only dealership owners, admins, or managers can connect, sync, or disconnect this integration.</p>
+          ) : state && !statusLoadError && canManage && connected ? (
             <div className="integration-actions">
-              <button className="secondary-btn" type="button" onClick={syncNow} disabled={busy !== null}>
+              <button className="secondary-btn" type="button" onClick={() => void syncNow()} disabled={busy !== null}>
                 {busy === 'sync' ? <RefreshCw className="spin" size={13} /> : <RefreshCw size={13} />} {busy === 'sync' ? t('Syncing…') : t('Sync now')}
               </button>
-              <button className="link-btn" type="button" onClick={disconnect} disabled={busy !== null}>{busy === 'disconnect' ? 'Disconnecting…' : 'Disconnect'}</button>
+              <button className="link-btn" type="button" onClick={() => void disconnect()} disabled={busy !== null}>{busy === 'disconnect' ? 'Disconnecting…' : 'Disconnect'}</button>
             </div>
-          ) : state?.credentialsConfigured ? (
+          ) : state && !statusLoadError && canManage && state.credentialsConfigured ? (
             <form className="integration-actions cdk-subscription-form" onSubmit={connect}>
               <label htmlFor="cdk-subscription-id">Active dealership Subscription ID</label>
               <input id="cdk-subscription-id" className="input" type="text" autoComplete="off" value={subscriptionId} onChange={event => setSubscriptionId(event.target.value)} placeholder="Enter Subscription ID" maxLength={250} required disabled={busy !== null} />
@@ -212,8 +252,8 @@ export default function IntegrationsPage() {
         ))}
       </div>
 
-      {message && <div className="integration-toast" role="status"><ExternalLink size={14} /> {message}</div>}
-      <div className="integration-note"><ExternalLink size={15} /><span><b>{t('Need a custom connector?')}</b> Contact LOTIQ to discuss a supported dealership integration.</span></div>
+      {message && <div className={`integration-toast ${messageKind === 'error' ? 'error' : ''}`} role={messageKind === 'error' ? 'alert' : 'status'}><ExternalLink size={14} /> {message}</div>}
+      <div className="integration-note"><ExternalLink size={15} /><span><b>{t('Need a custom connector?')}</b> <Link href="/demo">Contact LOTIQ to discuss a supported dealership integration.</Link></span></div>
     </div>
   );
 }

@@ -45,6 +45,13 @@ export default function CdkCrmLeadsPanel() {
 
   return (
     <div className="content cdk-leads-wrap">
+      <div className="page-title">
+        <div>
+          <div className="eyebrow">CONNECTED CRM DATA</div>
+          <h1>CRM lead activity</h1>
+          <p>Review recent read-only lead events imported from your connected CDK CRM subscription.</p>
+        </div>
+      </div>
       <section className="card cdk-leads-panel">
         <div className="card-head">
           <div><h3>CDK CRM leads</h3><p>Latest read-only lead events from your dealership's CDK CRM subscription.</p></div>
