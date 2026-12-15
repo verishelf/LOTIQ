@@ -10,7 +10,7 @@ import { ArrowRight, BarChart3, BrainCircuit, CheckCircle2, CircleDollarSign, Sh
 import TrackedDemoLink from '../components/TrackedDemoLink';
 
 export const metadata: Metadata = pageMetadata(
-  'Dealership Operations Intelligence Platform | LOTIQ',
+  'Dealership Operations Software & Intelligence | LOTIQ',
   'Bring inventory, recon, and service follow-up signals into one dealership operating view, with clear owners and practical next steps.',
   '/',
 );

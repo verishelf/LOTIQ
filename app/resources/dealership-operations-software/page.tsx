@@ -3,7 +3,7 @@ import { pageMetadata } from '../../../lib/seo';
 import SeoGuidePage from '../../../components/SeoGuidePage';
 
 export const metadata: Metadata = pageMetadata(
-  'Dealership Operations Software | Automotive Operations Platform | LOTIQ',
+  'Dealership Operations Software for Dealers | LOTIQ',
   'Dealership operations software that connects inventory, recon, service drive, workflow, and manager accountability in one operating picture.',
   '/resources/dealership-operations-software',
   {
