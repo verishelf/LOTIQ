@@ -28,10 +28,13 @@ export async function POST(request: NextRequest) {
   if (!client) return NextResponse.json({ error: 'Supabase is not configured.' }, { status: 503 });
   const { data: { user }, error: userError } = await client.auth.getUser(token);
   if (userError || !user) return NextResponse.json({ error: 'Your session has expired. Sign in again before checkout.' }, { status: 401 });
-  let body: { plan?: string };
+  let body: { plan?: string; contractAccepted?: boolean; contractVersion?: string; contractAcceptedAt?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
   if (!body.plan || !validPlans.includes(body.plan as Plan)) return NextResponse.json({ error: 'Invalid plan.' }, { status: 400 });
   const plan = body.plan as Plan;
+  if (body.contractAccepted !== true || body.contractVersion !== '2026-12-18' || !body.contractAcceptedAt) {
+    return NextResponse.json({ error: 'Review and accept the LOTIQ SaaS agreement before checkout.' }, { status: 400 });
+  }
   const price = stripePriceIds[plan];
   if (!price) return NextResponse.json({ error: `Stripe Price ID is not configured for ${plan}.` }, { status: 503 });
   const origin = request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL;
@@ -47,8 +50,8 @@ export async function POST(request: NextRequest) {
       client_reference_id: user.id,
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing/cancel?plan=${plan}`,
-      metadata: { lotiq_plan: plan, supabase_user_id: user.id },
-      subscription_data: { metadata: { lotiq_plan: plan, supabase_user_id: user.id } },
+      metadata: { lotiq_plan: plan, supabase_user_id: user.id, contract_version: body.contractVersion, contract_accepted_at: body.contractAcceptedAt, contract_acceptance_email: user.email || '' },
+      subscription_data: { metadata: { lotiq_plan: plan, supabase_user_id: user.id, contract_version: body.contractVersion, contract_accepted_at: body.contractAcceptedAt, contract_acceptance_email: user.email || '' } },
     });
     return NextResponse.json({ url: session.url });
   } catch (error) {

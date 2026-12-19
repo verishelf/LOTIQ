@@ -17,10 +17,7 @@ function RequiredContent(){
     setBusy(true);setError('');
     const {data:{session}}=await supabase.auth.getSession();
     if(!session){window.location.assign(`/login?plan=${encodeURIComponent(plan)}`);return;}
-    const response=await fetch('/api/stripe/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({plan})});
-    const result=await response.json();
-    if(!response.ok||!result.url){setError(result.error||'Unable to start secure checkout.');setBusy(false);return;}
-    window.location.assign(result.url);
+    window.location.assign(`/billing/contract?plan=${encodeURIComponent(plan)}`);
   }
   async function logOut(){
     setLoggingOut(true);

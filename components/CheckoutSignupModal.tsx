@@ -12,6 +12,7 @@ const planNames: Record<CheckoutPlan, string> = {
   growth: 'Growth',
   group: 'Group',
 };
+const contractVersion = '2026-12-18';
 
 type Props = { plan: CheckoutPlan; onClose: () => void };
 
@@ -24,6 +25,7 @@ export default function CheckoutSignupModal({ plan, onClose }: Props) {
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [accountEmail, setAccountEmail] = useState('');
+  const [contractAccepted, setContractAccepted] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
@@ -97,13 +99,17 @@ export default function CheckoutSignupModal({ plan, onClose }: Props) {
   }
 
   async function startCheckout(token: string) {
+    if (!contractAccepted) {
+      setError('Review and accept the LOTIQ SaaS agreement before checkout.');
+      return;
+    }
     markBusy(true);
     setError('');
     try {
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan, contractAccepted: true, contractVersion, contractAcceptedAt: new Date().toISOString() }),
       });
       const checkout = await response.json();
       if (!response.ok || !checkout.url) throw new Error(checkout.error || 'Unable to start secure checkout.');
@@ -194,11 +200,13 @@ export default function CheckoutSignupModal({ plan, onClose }: Props) {
 
         {checkingSession && <div className="auth-message" role="status"><Loader2 className="spin" size={14}/> Checking your LOTIQ account…</div>}
 
+        <label className="contract-consent signup-contract-consent"><input type="checkbox" checked={contractAccepted} onChange={event => setContractAccepted(event.target.checked)} disabled={busy}/><span>I have read and agree to the <Link href="/legal/saas-agreement" target="_blank">LOTIQ SaaS agreement</Link> for this subscription.</span></label>
+
         {accessToken && !checkingSession && (
           <div className="signup-modal-existing">
             <div className="auth-message" role="status">{accountEmail ? <>Signed in as <strong>{accountEmail}</strong>. You don’t need to create another account.</> : 'Your LOTIQ account is ready. Continue to secure checkout.'}</div>
             <button ref={continueButtonRef} className="primary-btn login-submit" type="button" onClick={() => startCheckout(accessToken)} disabled={busy}>
-              {busy ? <><Loader2 className="spin" size={14}/> Opening checkout…</> : <>Continue to Stripe checkout <ArrowRight size={14}/></>}
+              {busy ? <><Loader2 className="spin" size={14}/> Opening checkout…</> : <>Accept agreement and continue <ArrowRight size={14}/></>}
             </button>
             <button className="signup-modal-signout" type="button" onClick={signOutFromModal} disabled={busy}>
               <LogOut size={14}/> Log out
@@ -218,8 +226,8 @@ export default function CheckoutSignupModal({ plan, onClose }: Props) {
               <label htmlFor="signup-password">Password</label>
               <input className="input" id="signup-password" type="password" value={form.password} onChange={event => update('password', event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} required disabled={busy}/>
             </>
-            <button className="primary-btn login-submit" type="submit" disabled={busy}>
-              {busy ? <><Loader2 className="spin" size={14}/> Creating account…</> : <>Create account & continue <ArrowRight size={14}/></>}
+            <button className="primary-btn login-submit" type="submit" disabled={busy || !contractAccepted}>
+              {busy ? <><Loader2 className="spin" size={14}/> Creating account…</> : <>Accept agreement and continue <ArrowRight size={14}/></>}
             </button>
           </form>
         )}

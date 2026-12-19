@@ -22,11 +22,8 @@ function SignupForm() {
   async function startCheckout(accessToken: string, checkoutPlan: Plan) {
     if (started.current) return;
     started.current = true; setBusy(true); setError('');
-    const response = await fetch('/api/stripe/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` }, body: JSON.stringify({ plan: checkoutPlan }) });
-    const checkout = await response.json();
-    if (!response.ok || !checkout.url) { started.current = false; setError(checkout.error || 'Your account is ready, but checkout could not be started.'); setBusy(false); return; }
-    window.localStorage.removeItem(pendingPlanKey);
-    window.location.assign(checkout.url);
+    if (!accessToken) { started.current = false; setError('Your session has expired. Sign in again.'); setBusy(false); return; }
+    window.location.assign(`/billing/contract?plan=${encodeURIComponent(checkoutPlan)}`);
   }
 
   useEffect(() => {

@@ -25,14 +25,8 @@ export default function Login() {
       if (signInError) throw signInError;
       const plan = new URLSearchParams(window.location.search).get('plan');
       if (data.session && checkoutPlans.includes(plan as typeof checkoutPlans[number])) {
-        const response = await fetch('/api/stripe/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
-          body: JSON.stringify({ plan }),
-        });
-        const checkout = await response.json();
-        if (!response.ok || !checkout.url) throw new Error(checkout.error || 'Unable to start secure checkout.');
-        window.location.assign(checkout.url);
+        const checkoutPlan = plan as typeof checkoutPlans[number];
+        window.location.assign(`/billing/contract?plan=${encodeURIComponent(checkoutPlan)}`);
         return;
       }
       window.location.assign('/dashboard');
