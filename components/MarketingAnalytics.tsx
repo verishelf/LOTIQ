@@ -14,7 +14,11 @@ export default function MarketingAnalytics() {
       if (!eventName) return;
       const win = window as TrackingWindow;
       win.dataLayer = win.dataLayer || [];
-      win.dataLayer.push({ event: eventName, cta_location: target.dataset.trackLocation || 'site' });
+      win.dataLayer.push({
+        event: eventName,
+        cta_location: target.dataset.trackLocation || 'site',
+        plan: target.dataset.plan || undefined,
+      });
     };
     document.addEventListener('click', handleClick);
     return () => document.removeEventListener('click', handleClick);

@@ -62,11 +62,7 @@ export default function DemoRequestForm() {
       }
     }
 
-    if (leadSaved) {
-      (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_submitted', form_name: 'dealership_demo_request' });
-    } else {
-      (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_capture_failed', form_name: 'dealership_demo_request' });
-    }
+    (window as DataLayerWindow).dataLayer?.push({ event: 'demo_request_submitted', form_name: 'dealership_demo_request', lead_saved: leadSaved, focus_area: value('focus_area') });
     form.reset();
     setResult('sent');
     router.push(getDemoDashboardDestination(leadSaved));

@@ -5,7 +5,7 @@ import { blogPosts } from '../lib/blog';
 const routes = [
   '/', '/product', '/product/inventory', '/product/recon', '/product/ai-operations',
   '/solutions/action-center', '/solutions/analytics', '/solutions/integrations', '/solutions/service-recovery',
-  '/demo', '/blog', '/tools/dealership-profit-recovery-calculator',
+  '/demo', '/pilot', '/blog', '/tools/dealership-profit-recovery-calculator',
   '/resources/dealership-operations-software', '/resources/automotive-recon-software',
   '/resources/dealership-recon-delay-checklist', '/resources/dealership-service-follow-up-workflow',
   '/resources/luxury-exotic-dealership-operations',

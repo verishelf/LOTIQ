@@ -184,6 +184,11 @@ export default function IntegrationsPage() {
         <div><h3>{t('Integration catalog')}</h3><p>CDK CRM is the first live connector. Other cards are roadmap items, not working connections.</p></div>
       </div>
 
+      <section className="integration-readiness card">
+        <div className="integration-readiness-head"><div><div className="eyebrow">Before you connect live data</div><h3>Use a short readiness check.</h3><p>LOTIQ works above your existing systems. Confirm the operating definitions and data owner before a pilot review.</p></div><ShieldCheck size={21}/></div>
+        <div className="integration-readiness-grid"><ReadinessItem title="Name the source of truth" text="Record which system owns inventory, recon status, service opportunity, and assignment data."/><ReadinessItem title="Set freshness expectations" text="Agree how often each source should sync and what happens when a sync is late or incomplete."/><ReadinessItem title="Choose a pilot owner" text="Give one person responsibility for definitions, weekly review, and follow-up with department leaders."/><ReadinessItem title="Start with safe access" text="Use read permissions first. Confirm the sample view before adding write actions or messaging."/></div>
+      </section>
+
       <div className="integration-grid">
         <section className={`integration-card ${connected ? 'connected' : ''}`}>
           <div className="integration-card-top">
@@ -257,3 +262,5 @@ export default function IntegrationsPage() {
     </div>
   );
 }
+
+function ReadinessItem({ title, text }: { title: string; text: string }) { return <div className="integration-readiness-item"><Check size={15}/><div><b>{title}</b><p>{text}</p></div></div>; }

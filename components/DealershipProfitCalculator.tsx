@@ -35,7 +35,7 @@ export default function DealershipProfitCalculator() {
   }
   function next() {
     if (step < 3) { track('calculator_step_completed', { step }); setStep(step + 1); }
-    else { track('calculator_result_viewed'); setShowResult(true); }
+    else { track('calculator_result_viewed', { monthly_opportunity: roundOpportunity(results.totalMonthlyOpportunity), annual_opportunity: roundOpportunity(results.annualOpportunity), has_service_data: true }); track('calculator_completed', { monthly_opportunity: roundOpportunity(results.totalMonthlyOpportunity), rooftops: inputs.rooftops }); setShowResult(true); }
   }
   function back() { if (showResult) setShowResult(false); else setStep(Math.max(1, step - 1)); }
   async function submitLead(event: FormEvent<HTMLFormElement>) {
